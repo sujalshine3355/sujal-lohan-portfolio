@@ -18,7 +18,16 @@ async function waitForTiles(page) {
 }
 
 async function tilePoint(page, i) {
-  const b = await page.locator(".theory-label").nth(i).boundingBox();
+  // Tiles ease into place; under load (software WebGL) wait until it stops moving.
+  const label = page.locator(".theory-label").nth(i);
+  let b = await label.boundingBox();
+  for (let n = 0; n < 20; n++) {
+    await page.waitForTimeout(150);
+    const next = await label.boundingBox();
+    const still = Math.abs(next.x - b.x) < 0.5 && Math.abs(next.y - b.y) < 0.5;
+    b = next;
+    if (still) break;
+  }
   return {x: b.x + b.width / 2, y: b.y + b.height / 2 - 40};
 }
 
