@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-IN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--seo-->
+    <title>Sujal Lohan – Visual Designer | Brand Identity, UI/UX & Motion</title>
+    <meta name="description" content="Sujal Lohan is a visual designer in India crafting brand identities, UI/UX and website design, motion graphics, video edits and 3D worlds for startups and brands." />
+    <link rel="canonical" href="https://sujal-lohan.netlify.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sujal Lohan – Visual Designer | Brand Identity, UI/UX & Motion" />
+    <meta property="og:description" content="Sujal Lohan is a visual designer in India crafting brand identities, UI/UX and website design, motion graphics, video edits and 3D worlds for startups and brands." />
+    <meta property="og:url" content="https://sujal-lohan.netlify.app/" />
+    <meta property="og:image" content="https://sujal-lohan.netlify.app/og-image.jpg" />
+    <meta property="og:image:alt" content="Sujal Lohan, visual designer: brand identity, UI/UX, motion and 3D portfolio" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sujal Lohan – Visual Designer | Brand Identity, UI/UX & Motion" />
+    <meta name="twitter:description" content="Sujal Lohan is a visual designer in India crafting brand identities, UI/UX and website design, motion graphics, video edits and 3D worlds for startups and brands." />
+    <meta name="twitter:image" content="https://sujal-lohan.netlify.app/og-image.jpg" />
+    <!--/seo-->
+    <meta property="og:site_name" content="Sujal Lohan" />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="author" content="Sujal Lohan" />
+    <meta name="theme-color" content="#0b0a0a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="256x256" href="/brand/logo.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" as="image" href="/brand/portrait.webp" type="image/webp" />
+    <script>
+      // Apply the saved/system theme before first paint (no flash).
+      (function () {
+        try {
+          var s = localStorage.getItem("sl-dark");
+          var dark = s === null ? !window.matchMedia("(prefers-color-scheme: light)").matches : JSON.parse(s);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+        } catch (e) {}
+      })();
+    </script>
+    <!--ld--><!--/ld-->
+  </head>
+  <body>
+    <!-- Static twin of the contact form so Netlify Forms detects it at deploy. -->
+    <form name="project-brief" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" /><input name="name" /><input name="email" type="email" />
+      <input name="services" /><textarea name="message"></textarea>
+    </form>
+    <div id="root"><!--noscript--></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+import {Link} from "react-router-dom";
+import {Sparkle, IconArrow} from "./Icons.jsx";
+
+export default function ProjectCard({project, index = 0, eager = false}) {
+  const {slug, title, subtitle, category, year, cover} = project;
+  return (
+    <Link to={`/work/${slug}`} className="pcard" style={{"--i": index}}>
+      <span className="pcard__frame">
+        <img
+          src={cover.src}
+          alt={cover.alt}
+          width={cover.w}
+          height={cover.h}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          {...(eager ? {fetchPriority: "high"} : {})}
+        />
+        <span className="pcard__chip" aria-hidden="true">
+          <Sparkle size={10} />
+          <IconArrow size={14} />
+        </span>
+      </span>
+      <span className="pcard__meta mono-label">
+        {category} · {year}
+      </span>
+      <span className="pcard__title">{title}</span>
+      <span className="pcard__sub">{subtitle}</span>
+    </Link>
+  );
+}

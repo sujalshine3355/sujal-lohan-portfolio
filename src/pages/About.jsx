@@ -1,0 +1,129 @@
+import {Link} from "react-router-dom";
+import {profile, philosophy, testimonials, services, tools} from "../data/site.js";
+import {projects, featuredWork} from "../data/projects.js";
+import ProjectCard from "../components/ProjectCard.jsx";
+import {Sparkle, IconArrowRight} from "../components/Icons.jsx";
+import Crumb from "./Crumb.jsx";
+import CtaStrip from "./CtaStrip.jsx";
+
+export default function About() {
+  const quote = testimonials[0];
+  return (
+    <article className="page about">
+      <Crumb />
+      <h1 className="display reveal">
+        {profile.headline.map((line, i) => (
+          <span className="line" key={line} style={{"--d": i}}>
+            {i === 1 ? (
+              <>
+                <em>{line.split(",")[0]}</em>,{line.split(",")[1]}
+              </>
+            ) : (
+              line
+            )}{" "}
+          </span>
+        ))}
+      </h1>
+      <p className="lead">{profile.lead}</p>
+
+      <div className="about__intro">
+        <div className="prose">
+          {profile.bio.map((p) => (
+            <p key={p.slice(0, 20)}>{p}</p>
+          ))}
+          <p className="mono-meta">
+            <span className="status-dot" aria-hidden="true" /> {profile.location} · Creating since {profile.since} · Available for freelance
+          </p>
+        </div>
+        <figure className="about__portrait">
+          <img src={profile.portrait} alt={`${profile.fullName}, visual designer`} width="1065" height="1278" loading="eager" />
+          <figcaption className="mono-label">
+            <Sparkle size={10} className="accent" /> Sujal Lohan · Visual designer
+          </figcaption>
+        </figure>
+      </div>
+
+      <ul className="stats" aria-label="At a glance">
+        <li>
+          <Link to="/work" className="stat">
+            <span className="stat__num">{projects.length}</span>
+            <span className="stat__label">Case studies</span>
+            <span className="stat__hint mono-label">Brand · UI · Motion · 3D</span>
+          </Link>
+        </li>
+        <li>
+          <Link to="/services" className="stat">
+            <span className="stat__num">{services.length}</span>
+            <span className="stat__label">Disciplines</span>
+            <span className="stat__hint mono-label">One designer, end to end</span>
+          </Link>
+        </li>
+        <li>
+          <Link to="/kind-words" className="stat">
+            <span className="stat__num">{testimonials.length}</span>
+            <span className="stat__label">Client voices</span>
+            <span className="stat__hint mono-label">Founders · Marketers · Devs</span>
+          </Link>
+        </li>
+      </ul>
+
+      <section className="section" aria-labelledby="philosophy">
+        <p className="mono-label">Design philosophy</p>
+        <h2 id="philosophy" className="h2">
+          Design is the bridge <em>between ideas and people.</em>
+        </h2>
+        <div className="tiles">
+          {philosophy.map((p, i) => (
+            <div className="tile" key={p.title}>
+              <span className="tile__no mono-label">0{i + 1}</span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="featured">
+        <div className="section__head">
+          <div>
+            <p className="mono-label">Featured work</p>
+            <h2 id="featured" className="h2">
+              Selected <em>case studies</em>
+            </h2>
+          </div>
+          <Link to="/work" className="text-link">
+            All {projects.length} projects <IconArrowRight size={16} />
+          </Link>
+        </div>
+        <div className="grid grid--3">
+          {featuredWork.map((p, i) => (
+            <ProjectCard key={p.slug} project={p} index={i} />
+          ))}
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="toolkit">
+        <p className="mono-label" id="toolkit">
+          Toolkit
+        </p>
+        <ul className="chips chips--static">
+          {tools.map((t) => (
+            <li key={t} className="chip">
+              {t}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <figure className="pullquote">
+        <Sparkle size={18} className="accent" />
+        <blockquote>“{quote.quote}”</blockquote>
+        <figcaption className="mono-label">
+          {quote.name} · {quote.role} · <Link to="/kind-words">More kind words</Link>
+        </figcaption>
+      </figure>
+
+      <CtaStrip />
+    </article>
+  );
+}
