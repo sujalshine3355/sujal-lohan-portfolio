@@ -390,6 +390,10 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
       const colC = (colL + colR) / 2;
       const top = navBottom + 18;
       const bottom = h - 10;
+      // Keep the scene off the footer line once it scrolls into view.
+      const foot = document.querySelector(".footer");
+      const footTop = foot ? foot.getBoundingClientRect().top : Infinity;
+      const floor = Math.min(bottom, footTop - 14);
       const upp = unitsPerPx();
       const wideRight = gx >= 170;
 
@@ -399,11 +403,11 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
       const regionFor = (t) => {
         const avail = bottom - t;
         const options = wideRight
-          ? [{cols: 1, rows: 6, x0: w - gx + 10, x1: w - 10, y0: 30, y1: h - 20, kingdom: true, min: 46}]
+          ? [{cols: 1, rows: 6, x0: w - gx + 10, x1: w - 10, y0: 30, y1: Math.min(h - 20, floor), kingdom: true, min: 46}]
           : [
               {cols: 2, rows: 3, x0: colL, x1: colR, y0: t, y1: t + avail * 0.62, kingdom: true, min: 60},
               {cols: 3, rows: 2, x0: colL, x1: colR, y0: t, y1: t + avail * 0.58, kingdom: true, min: 56},
-              {cols: 3, rows: 2, x0: colL, x1: colR, y0: t, y1: bottom, kingdom: false, min: 46}
+              {cols: 3, rows: 2, x0: colL, x1: colR, y0: t, y1: floor, kingdom: false, min: 46}
             ];
         return options.find((r) => sizeOf(r) >= r.min) || null;
       };
@@ -440,12 +444,17 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
         return;
       }
       const kTop = theoriesOn && !wideRight ? tileRegion.y1 : top;
-      const kH = Math.max(bottom - kTop, 120);
+      // the model hangs below its anchor: keep a size-relative gap over the
+      // footer, and shrink the kingdom into what is left (never into tiles)
+      const kFloor = Math.min(bottom, footTop - 14 - colW * 0.2);
+      const kH = Math.max(kFloor - kTop, 90);
       const bookPx = Math.min(colW * 0.92, kH * 1.25);
       const bookScale = (bookPx * upp) / 3.6;
       book.scale.setScalar(Math.min(0.9, bookScale));
-      set(book, toWorld(colC, bottom - Math.min(kH * 0.38, bookPx * 0.32), -1));
-      const sp = toWorld(colC + bookPx * 0.18, bottom - Math.min(kH * 0.78, bookPx * 0.78), -1);
+      set(book, toWorld(colC, kFloor - Math.min(kH * 0.38, bookPx * 0.32), -1));
+      const sp = toWorld(colC + bookPx * 0.18, kFloor - Math.min(kH * 0.78, bookPx * 0.78), -1);
+      // too cramped under the tiles for the floating crescent: let the book stand alone
+      if (theoriesOn && kH < 170) sparkle.visible = false;
       set(sparkle, sp);
       sparkle.scale.setScalar(Math.min(1, bookScale / 0.75));
     }
