@@ -1,5 +1,6 @@
 import {Link} from "react-router-dom";
-import {profile, philosophy, testimonials, services, tools} from "../data/site.js";
+import {profile, philosophy, testimonials, services} from "../data/site.js";
+import Toolkit from "../components/Toolkit.jsx";
 import {projects, featuredWork} from "../data/projects.js";
 import ProjectCard from "../components/ProjectCard.jsx";
 import {Sparkle, IconArrowRight} from "../components/Icons.jsx";
@@ -103,16 +104,16 @@ export default function About() {
       </section>
 
       <section className="section" aria-labelledby="toolkit">
-        <p className="mono-label" id="toolkit">
-          Toolkit
-        </p>
-        <ul className="chips chips--static">
-          {tools.map((t) => (
-            <li key={t} className="chip">
-              {t}
-            </li>
-          ))}
-        </ul>
+        <div className="section__head">
+          <div>
+            <p className="mono-label">Toolkit</p>
+            <h2 id="toolkit" className="h2">
+              The tools <em>behind the work</em>
+            </h2>
+          </div>
+          <p className="section__note">Pick a tool to see the projects made with it.</p>
+        </div>
+        <Toolkit />
       </section>
 
       <figure className="pullquote">

@@ -1,7 +1,8 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 import {useNavigate} from "react-router-dom";
 import {projects} from "../data/projects.js";
-import {links} from "../data/site.js";
+import {links, tools} from "../data/site.js";
+import ToolIcon from "./ToolIcon.jsx";
 import {IconSearch, IconArrowRight, IconCopy, IconFile, IconSun, IconPause} from "./Icons.jsx";
 
 export default function CommandPalette({open, onClose, pages, onTheme, onPause, isDark, paused}) {
@@ -21,6 +22,13 @@ export default function CommandPalette({open, onClose, pages, onTheme, onPause, 
         hint: p.category,
         Icon: IconArrowRight,
         run: () => navigate(`/work/${p.slug}`)
+      })),
+      ...tools.map((t) => ({
+        group: "Tools",
+        label: `Made with ${t.name}`,
+        hint: `${projects.filter((p) => p.tools.includes(t.id)).length} projects`,
+        Icon: () => <ToolIcon id={t.id} size={20} />,
+        run: () => navigate(`/work?tool=${t.id}`)
       })),
       {
         group: "Actions",

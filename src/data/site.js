@@ -141,12 +141,14 @@ export const testimonials = [
 ];
 
 export const tools = [
-  "Figma",
-  "Adobe Photoshop",
-  "Adobe Illustrator",
-  "Adobe Premiere Pro",
-  "Adobe After Effects",
-  "Blender",
-  "Framer",
-  "AI video tools"
+  {id: "figma", name: "Figma", use: "UI/UX, web & social layouts"},
+  {id: "photoshop", name: "Adobe Photoshop", use: "Compositing, social & ad creatives"},
+  {id: "illustrator", name: "Adobe Illustrator", use: "Logos, identities & posters"},
+  {id: "premiere", name: "Adobe Premiere Pro", use: "Video editing & colour grading"},
+  {id: "aftereffects", name: "Adobe After Effects", use: "Motion graphics & VFX"},
+  {id: "blender", name: "Blender", use: "3D modelling, shading & rendering"},
+  {id: "framer", name: "Framer", use: "Website builds & prototypes"},
+  {id: "ai-video", name: "AI video tools", use: "Generative visuals & AI storytelling"}
 ];
+
+export const getTool = (id) => tools.find((t) => t.id === id);

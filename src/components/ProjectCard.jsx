@@ -1,5 +1,7 @@
 import {Link} from "react-router-dom";
 import {Sparkle, IconArrow} from "./Icons.jsx";
+import ToolIcon from "./ToolIcon.jsx";
+import {getTool} from "../data/site.js";
 
 export default function ProjectCard({project, index = 0, eager = false}) {
   const {slug, title, subtitle, category, year, cover} = project;
@@ -20,8 +22,15 @@ export default function ProjectCard({project, index = 0, eager = false}) {
           <IconArrow size={14} />
         </span>
       </span>
-      <span className="pcard__meta mono-label">
-        {category} · {year}
+      <span className="pcard__row">
+        <span className="pcard__meta mono-label">
+          {category} · {year}
+        </span>
+        <span className="pcard__tools" aria-label={`Made with ${project.tools.map((t) => getTool(t)?.name).join(", ")}`}>
+          {project.tools.map((t) => (
+            <ToolIcon key={t} id={t} size={22} />
+          ))}
+        </span>
       </span>
       <span className="pcard__title">{title}</span>
       <span className="pcard__sub">{subtitle}</span>

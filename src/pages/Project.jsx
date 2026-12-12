@@ -1,7 +1,8 @@
 import {useCallback, useMemo, useState} from "react";
 import {Link, useParams} from "react-router-dom";
 import {projects, getProject} from "../data/projects.js";
-import {links} from "../data/site.js";
+import {links, getTool} from "../data/site.js";
+import ToolIcon from "../components/ToolIcon.jsx";
 import Lightbox from "../components/Lightbox.jsx";
 import {IconArrowLeft, IconArrowRight, IconArrow} from "../components/Icons.jsx";
 import Crumb from "./Crumb.jsx";
@@ -79,7 +80,17 @@ export default function Project({paused}) {
         </div>
         <div>
           <dt className="mono-label">Tools</dt>
-          <dd>{project.tools.join(", ")}</dd>
+          <dd className="meta-tools">
+            {project.tools.map((t) => {
+              const tool = getTool(t);
+              return (
+                <Link key={t} to={`/work?tool=${t}`} className="meta-tool" title={`More projects made with ${tool.name}`}>
+                  <ToolIcon id={t} size={26} />
+                  <span>{tool.name.replace("Adobe ", "")}</span>
+                </Link>
+              );
+            })}
+          </dd>
         </div>
         <div className="meta-grid__wide">
           <dt className="mono-label">Deliverables</dt>
