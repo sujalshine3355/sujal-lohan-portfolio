@@ -2,6 +2,7 @@ import {useCallback, useMemo, useState} from "react";
 import {Link, useParams} from "react-router-dom";
 import {projects, getProject} from "../data/projects.js";
 import {links, getTool} from "../data/site.js";
+import {theories} from "../data/theories.js";
 import ToolIcon from "../components/ToolIcon.jsx";
 import Lightbox from "../components/Lightbox.jsx";
 import {IconArrowLeft, IconArrowRight, IconArrow} from "../components/Icons.jsx";
@@ -29,7 +30,14 @@ function Video({id, paused}) {
 export default function Project({paused}) {
   const {slug} = useParams();
   const project = getProject(slug);
+  const theory = theories.find((t) => t.project === slug);
   const [lb, setLb] = useState(null);
+  const [lbSlug, setLbSlug] = useState(slug);
+  if (lbSlug !== slug) {
+    // moving to another project closes any open image
+    setLbSlug(slug);
+    setLb(null);
+  }
 
   const allImages = useMemo(() => (project ? project.groups.flatMap((g) => g.images) : []), [project]);
   const close = useCallback(() => setLb(null), []);
@@ -100,6 +108,14 @@ export default function Project({paused}) {
           <dt className="mono-label">Disciplines</dt>
           <dd>{project.disciplines.join(" · ")}</dd>
         </div>
+        {theory && (
+          <div className="meta-grid__wide">
+            <dt className="mono-label">Design theory</dt>
+            <dd className="meta-theory">
+              <strong>{theory.name}</strong> {theory.explain}
+            </dd>
+          </div>
+        )}
       </dl>
 
       <div className="story">

@@ -1,5 +1,6 @@
 // Per-route SEO data, shared by the runtime hook and scripts/prerender.mjs.
 import {SITE_URL, profile, links, services} from "./site.js";
+import {theories} from "./theories.js";
 import {projects} from "./projects.js";
 
 const SUFFIX = "Sujal Lohan – Visual Designer";
@@ -25,7 +26,8 @@ export const personLd = {
     "Motion graphics",
     "Video editing",
     "3D modelling",
-    "Social media design"
+    "Social media design",
+    ...theories.map((t) => t.name)
   ]
 };
 
@@ -85,6 +87,10 @@ export const routes = [
     description:
       "Sujal Lohan is a visual designer in India crafting brand identities, UI/UX and website design, motion graphics, video edits and 3D worlds for startups and brands.",
     h1: "Sujal Lohan, visual designer",
+    body: [
+      "Sujal Lohan is a visual designer in India crafting brand identities, UI/UX and website design, motion graphics, video edits and 3D worlds for startups and brands.",
+      `Design theory in practice: ${theories.map((t) => `${t.name} (${t.projectTitle})`).join(", ")}.`
+    ],
     jsonLd: homeLd
   },
   {

@@ -2130,3 +2130,12 @@ kbd {
     }
   }
 }
+.meta-theory {
+  color: var(--text-2);
+  line-height: 1.55;
+  strong {
+    color: var(--accent-text);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+}

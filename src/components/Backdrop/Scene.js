@@ -78,7 +78,10 @@ function starShape(outer = 0.35, inner = 0.08) {
 }
 
 export function createScene(canvas, {theme = "dark", paused = false, labelsEl = null, onSelect = () => {}} = {}) {
-  const isMobile = window.innerWidth < 768;
+  // Size from the canvas itself (viewport minus any scrollbar), not the window.
+  const vw = () => canvas.clientWidth || window.innerWidth;
+  const vh = () => canvas.clientHeight || window.innerHeight;
+  const isMobile = vw() < 768;
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: !isMobile,
@@ -86,7 +89,7 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
     powerPreference: "low-power"
   });
   renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio, 1.5));
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.setSize(vw(), vh(), false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
@@ -94,7 +97,7 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
   scene.background = new THREE.Color(pal0.bg);
   scene.fog = new THREE.Fog(pal0.bg, 8, 22);
 
-  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 60);
+  const camera = new THREE.PerspectiveCamera(45, vw() / vh(), 0.1, 60);
   camera.position.set(0, 0.6, 9);
   const target = new THREE.Vector3();
 
@@ -325,30 +328,31 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
   // Unproject a screen pixel onto the plane z = zPlane using the rest camera.
   const restCam = camera.clone();
   const toWorld = (px, py, zPlane = -1) => {
-    restCam.aspect = window.innerWidth / window.innerHeight;
+    restCam.aspect = vw() / vh();
     restCam.position.set(0, 0.6, 9);
     restCam.lookAt(0, 0, 0);
     restCam.updateProjectionMatrix();
     restCam.updateMatrixWorld();
-    const v = new THREE.Vector3((px / window.innerWidth) * 2 - 1, -(py / window.innerHeight) * 2 + 1, 0.5).unproject(restCam);
+    const v = new THREE.Vector3((px / vw()) * 2 - 1, -(py / vh()) * 2 + 1, 0.5).unproject(restCam);
     const dirV = v.sub(restCam.position).normalize();
     const t = (zPlane - restCam.position.z) / dirV.z;
     return restCam.position.clone().add(dirV.multiplyScalar(t));
   };
-  const unitsPerPx = () => (2 * 10 * Math.tan(THREE.MathUtils.degToRad(22.5))) / window.innerHeight;
+  const unitsPerPx = () => (2 * 10 * Math.tan(THREE.MathUtils.degToRad(22.5))) / vh();
 
   let theoriesOn = false;
   // --- Layout per viewport (re-run on resize and scroll) -----------------------
   const layout = () => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const w = vw();
+    const h = vh();
     const set = (obj, p) => anchors.get(obj).target.copy(p);
     theoriesOn = false;
-    if (w < 768) {
+    const bp = window.innerWidth; // matches the CSS media queries
+    if (bp < 768) {
       book.scale.setScalar(0.9);
       set(book, new THREE.Vector3(0, -2.2, -2));
       set(sparkle, new THREE.Vector3(0, -0.6, -2));
-    } else if (w <= 1024) {
+    } else if (bp <= 1024) {
       book.scale.setScalar(0.9);
       set(book, new THREE.Vector3(2.6, -1.2, -1));
       set(sparkle, new THREE.Vector3(2.6, 0.4, -1));
@@ -444,21 +448,26 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
 
   const targetColors = () => PALETTE[state.theme];
 
+  // Palette colours parsed once, so the per-frame theme fade allocates nothing.
+  const COLORS = {};
+  for (const [name, pal] of Object.entries(PALETTE)) {
+    COLORS[name] = {};
+    for (const [k, v] of Object.entries(pal)) if (typeof v === "string") COLORS[name][k] = new THREE.Color(v);
+  }
   const lerpTheme = (k) => {
     const p = targetColors();
+    const c = COLORS[state.theme];
     let moving = false;
     for (const {mat, key} of themed) {
-      const c = new THREE.Color(p[key]);
-      if (!mat.color.equals(c)) {
-        mat.color.lerp(c, k);
+      if (!mat.color.equals(c[key])) {
+        mat.color.lerp(c[key], k);
         moving = true;
       }
     }
-    const bg = new THREE.Color(p.bg);
-    scene.background.lerp(bg, k);
+    scene.background.lerp(c.bg, k);
     scene.fog.color.copy(scene.background);
-    hemi.color.lerp(new THREE.Color(p.hemiSky), k);
-    hemi.groundColor.lerp(new THREE.Color(p.hemiGround), k);
+    hemi.color.lerp(c.hemiSky, k);
+    hemi.groundColor.lerp(c.hemiGround, k);
     hemi.intensity += (p.hemiI - hemi.intensity) * k;
     dir.intensity += (p.dirI - dir.intensity) * k;
     return moving;
@@ -539,8 +548,8 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
       const v = new THREE.Vector3();
       for (const it of theoryItems) {
         v.set(it.g.position.x, it.g.position.y - 0.62 * it.g.scale.x, it.g.position.z).project(camera);
-        const x = (v.x * 0.5 + 0.5) * window.innerWidth;
-        const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
+        const x = (v.x * 0.5 + 0.5) * vw();
+        const y = (-v.y * 0.5 + 0.5) * vh();
         it.label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateX(-50%)`;
         it.label.classList.toggle("is-hover", state.hovered === it.th.id);
       }
@@ -570,7 +579,7 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
   const overUi = (target) =>
     target && target.closest && target.closest(".card, a, button, input, textarea, label, [role=dialog], .palette, .lightbox, .sheet");
   const pick = (e) => {
-    const ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
+    const ndc = new THREE.Vector2((e.clientX / vw()) * 2 - 1, -((e.clientY / vh()) * 2 - 1));
     raycaster.setFromCamera(ndc, camera);
     return raycaster;
   };
@@ -581,7 +590,7 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
   };
 
   const onPointer = (e) => {
-    state.pointer.set((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
+    state.pointer.set((e.clientX / vw()) * 2 - 1, -((e.clientY / vh()) * 2 - 1));
     const id = theoryAt(e);
     if (id !== state.hovered) {
       state.hovered = id;
@@ -617,12 +626,12 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
   const onResize = () => {
     clearTimeout(resizeT);
     resizeT = setTimeout(() => {
-      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.aspect = vw() / vh();
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.setSize(vw(), vh(), false);
       layout();
       startSettle(2);
-    }, 150);
+    }, 80);
   };
   const onVisibility = () => {
     state.visible = !document.hidden;
@@ -632,7 +641,8 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
   window.addEventListener("pointermove", onPointer, {passive: true});
   window.addEventListener("scroll", onScroll, {passive: true});
   window.addEventListener("click", onClick);
-  window.addEventListener("resize", onResize);
+  const ro = new ResizeObserver(onResize);
+  ro.observe(canvas);
   document.addEventListener("visibilitychange", onVisibility);
 
   function startLoop() {
@@ -642,8 +652,15 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
     }
   }
 
-  if (paused) startSettle(2);
-  else startLoop();
+  // Compile shaders off the critical path (parallel where the driver allows)
+  // before the first frame, so start-up never blocks a click for ~100 ms.
+  let disposed = false;
+  const begin = () => {
+    if (disposed) return;
+    if (state.paused) startSettle(2);
+    else startLoop();
+  };
+  (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).then(begin, begin);
 
   return {
     setTheme(next) {
@@ -656,11 +673,13 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
       else startLoop();
     },
     dispose() {
+      disposed = true;
       cancelAnimationFrame(state.raf);
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("click", onClick);
-      window.removeEventListener("resize", onResize);
+      ro.disconnect();
+      clearTimeout(resizeT);
       document.removeEventListener("visibilitychange", onVisibility);
       document.documentElement.classList.remove("theory-hover");
       theoryItems.forEach((it) => it.label?.remove());

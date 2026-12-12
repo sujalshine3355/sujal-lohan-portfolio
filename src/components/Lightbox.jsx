@@ -1,4 +1,5 @@
 import {useEffect, useRef} from "react";
+import {createPortal} from "react-dom";
 import {IconArrowLeft, IconArrowRight, IconClose} from "./Icons.jsx";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -40,7 +41,9 @@ export default function Lightbox({images, index, onIndex, onClose}) {
   if (!open) return null;
   const img = images[index];
 
-  return (
+  // Portal to <body>: the blurred panel would otherwise become the
+  // containing block for this fixed overlay and clip it.
+  return createPortal(
     <div
       className="lightbox"
       role="dialog"
@@ -74,6 +77,7 @@ export default function Lightbox({images, index, onIndex, onClose}) {
           </button>
         </>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }
