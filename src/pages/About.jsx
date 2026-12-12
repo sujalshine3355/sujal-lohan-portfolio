@@ -1,6 +1,7 @@
 import {Link} from "react-router-dom";
 import {profile, philosophy, testimonials, services} from "../data/site.js";
 import Toolkit from "../components/Toolkit.jsx";
+import TheoryCards from "../components/TheoryCards.jsx";
 import {projects, featuredWork} from "../data/projects.js";
 import ProjectCard from "../components/ProjectCard.jsx";
 import {Sparkle, IconArrowRight} from "../components/Icons.jsx";
@@ -82,6 +83,21 @@ export default function About() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="section" aria-labelledby="theory">
+        <div className="section__head">
+          <div>
+            <p className="mono-label">Design theory</p>
+            <h2 id="theory" className="h2">
+              The principles <em>under the pixels</em>
+            </h2>
+          </div>
+          <p className="section__note theory-hint">
+            Spot them as 3D icons floating in the background, and click one to open the project it shaped.
+          </p>
+        </div>
+        <TheoryCards />
       </section>
 
       <section className="section" aria-labelledby="featured">

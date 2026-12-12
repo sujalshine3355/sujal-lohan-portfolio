@@ -2,6 +2,8 @@
 // with the SL monogram sparkle + crescent as the signature detail.
 // Framework-free so it can be lazy-loaded as its own chunk.
 import * as THREE from "three";
+import {buildTheory} from "./theories3d.js";
+import {theories} from "../../data/theories.js";
 
 const PALETTE = {
   dark: {
@@ -17,7 +19,12 @@ const PALETTE = {
     hemiGround: "#0b0a0a",
     hemiI: 0.6,
     dirI: 1.4,
-    particle: "#e0182d"
+    particle: "#e0182d",
+    tile: "#252121",
+    ink: "#f4f1ec",
+    soft: "#7d766d",
+    dominant: "#d9d3c7",
+    secondary: "#5d6380"
   },
   light: {
     bg: "#f4f1ec",
@@ -32,7 +39,12 @@ const PALETTE = {
     hemiGround: "#cfc6b8",
     hemiI: 0.9,
     dirI: 1.1,
-    particle: "#c8102a"
+    particle: "#c8102a",
+    tile: "#ffffff",
+    ink: "#1a1616",
+    soft: "#b3aba0",
+    dominant: "#d9d3c7",
+    secondary: "#5d6380"
   }
 };
 const ACCENT = "#e0182d";
@@ -65,7 +77,7 @@ function starShape(outer = 0.35, inner = 0.08) {
   return s;
 }
 
-export function createScene(canvas, {theme = "dark", paused = false} = {}) {
+export function createScene(canvas, {theme = "dark", paused = false, labelsEl = null, onSelect = () => {}} = {}) {
   const isMobile = window.innerWidth < 768;
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -189,7 +201,7 @@ export function createScene(canvas, {theme = "dark", paused = false} = {}) {
     const r = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(0.15, 0.45), 0), rockMat);
     const a = (i / rockCount) * Math.PI * 2 + rand(-0.3, 0.3);
     const rad = rand(4, 6);
-    r.position.set(Math.cos(a) * rad, rand(-2, 2), Math.sin(a) * rad * 0.5 - 2);
+    r.position.set(Math.cos(a) * rad, rand(-2, 2), Math.sin(a) * rad * 0.5 - 4.5);
     r.rotation.set(Math.random() * 3, Math.random() * 3, 0);
     root.add(r);
     rocks.push(r);
@@ -277,38 +289,142 @@ export function createScene(canvas, {theme = "dark", paused = false} = {}) {
   sparkle.add(star, crescentPivot, glow);
   root.add(sparkle);
 
-  // --- Layout per viewport ---------------------------------------------------
+  // --- Design-theory icons -----------------------------------------------------
+  const tMats = {
+    tile: std("tile", {roughness: 0.45, metalness: 0.08, flatShading: false}),
+    ink: std("ink", {roughness: 0.6, flatShading: false}),
+    soft: std("soft", {roughness: 0.7, flatShading: false}),
+    dominant: std("dominant", {roughness: 0.7, flatShading: false}),
+    secondary: std("secondary", {roughness: 0.6, flatShading: false}),
+    accent: new THREE.MeshStandardMaterial({color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.55, roughness: 0.4})
+  };
+  tMats.accent.userData.faint = new THREE.MeshBasicMaterial({color: ACCENT, transparent: true, opacity: 0.35});
+  const theoryGroup = new THREE.Group();
+  scene.add(theoryGroup);
+  const theoryItems = theories.map((th, i) => {
+    const g = buildTheory(th.id, tMats);
+    theoryGroup.add(g);
+    let label = null;
+    if (labelsEl) {
+      label = document.createElement("div");
+      label.className = "theory-label";
+      label.innerHTML = `<span class="theory-label__name">${th.short}</span><span class="theory-label__go">${th.projectTitle} ↗</span>`;
+      labelsEl.appendChild(label);
+    }
+    return {th, g, label, phase: i * 1.3, hover: 0, base: 1};
+  });
+
+  // Anchored objects ease toward a target position derived from the DOM.
+  const anchors = new Map(); // obj -> {target, amp, period, phase}
+  const anchor = (obj, amp, period, phase = Math.random() * 6) =>
+    anchors.set(obj, {target: obj.position.clone(), amp, period, phase});
+  anchor(book, 0.12, 8);
+  anchor(sparkle, 0.1, 6);
+  theoryItems.forEach((it) => anchor(it.g, 0.05, 7, it.phase));
+
+  // Unproject a screen pixel onto the plane z = zPlane using the rest camera.
+  const restCam = camera.clone();
+  const toWorld = (px, py, zPlane = -1) => {
+    restCam.aspect = window.innerWidth / window.innerHeight;
+    restCam.position.set(0, 0.6, 9);
+    restCam.lookAt(0, 0, 0);
+    restCam.updateProjectionMatrix();
+    restCam.updateMatrixWorld();
+    const v = new THREE.Vector3((px / window.innerWidth) * 2 - 1, -(py / window.innerHeight) * 2 + 1, 0.5).unproject(restCam);
+    const dirV = v.sub(restCam.position).normalize();
+    const t = (zPlane - restCam.position.z) / dirV.z;
+    return restCam.position.clone().add(dirV.multiplyScalar(t));
+  };
+  const unitsPerPx = () => (2 * 10 * Math.tan(THREE.MathUtils.degToRad(22.5))) / window.innerHeight;
+
+  let theoriesOn = false;
+  // --- Layout per viewport (re-run on resize and scroll) -----------------------
   const layout = () => {
     const w = window.innerWidth;
-    const mobile = w < 768;
-    if (mobile) {
+    const h = window.innerHeight;
+    const set = (obj, p) => anchors.get(obj).target.copy(p);
+    theoriesOn = false;
+    if (w < 768) {
       book.scale.setScalar(0.9);
-      book.position.set(0, -2.2, -2);
-      sparkle.position.set(0, -0.6, -2);
+      set(book, new THREE.Vector3(0, -2.2, -2));
+      set(sparkle, new THREE.Vector3(0, -0.6, -2));
     } else if (w <= 1024) {
       book.scale.setScalar(0.9);
-      book.position.set(2.6, -1.2, -1);
-      sparkle.position.set(2.6, 0.4, -1);
+      set(book, new THREE.Vector3(2.6, -1.2, -1));
+      set(sparkle, new THREE.Vector3(2.6, 0.4, -1));
     } else {
-      // Anchor the kingdom in the open column under the sticky side nav
-      // (shell max 1320px, 20px padding, 232px nav) so it isn't hidden
-      // behind the blurred main panel.
-      const halfH = 10 * Math.tan(THREE.MathUtils.degToRad(22.5));
-      const halfW = halfH * (w / window.innerHeight);
-      const navCenter = Math.max((w - 1320) / 2, 0) + 20 + 116;
-      const x = (navCenter / w) * 2 - 1;
-      const colW = ((232 / w) * 2) * halfW;
-      book.scale.setScalar(Math.min(0.9, colW / 3.4));
-      book.position.set(x * halfW, -halfH * 0.68, -1);
-      sparkle.position.set(x * halfW, -halfH * 0.4, -1);
+      // Free space = the column under the sticky side nav (plus the left
+      // gutter), and the right gutter on very wide screens.
+      const gx = Math.max((w - 1320) / 2, 0);
+      const header = document.querySelector(".header");
+      const nav = document.querySelector(".sidenav");
+      const headerH = header ? header.offsetHeight : 190;
+      const navH = nav ? nav.offsetHeight : 240;
+      const navBottom = Math.max(20 + navH, 20 + headerH + 16 + navH - window.scrollY);
+      const colL = Math.max(8, gx - 40);
+      const colR = gx + 20 + 232;
+      const colW = colR - colL;
+      const colC = (colL + colR) / 2;
+      const top = navBottom + 18;
+      const bottom = h - 10;
+      const upp = unitsPerPx();
+      const wideRight = gx >= 170;
+
+      // theories: try arrangements in order of preference and keep the first
+      // that leaves tiles big enough to read. Theories win over the kingdom.
+      const avail = bottom - top;
+      const sizeOf = (r) => Math.min((r.x1 - r.x0) / r.cols - 16, (r.y1 - r.y0) / r.rows - 30, 110);
+      const options = wideRight
+        ? [{cols: 1, rows: 6, x0: w - gx + 10, x1: w - 10, y0: 30, y1: h - 20, kingdom: true, min: 46}]
+        : [
+            {cols: 2, rows: 3, x0: colL, x1: colR, y0: top, y1: top + avail * 0.62, kingdom: true, min: 60},
+            {cols: 3, rows: 2, x0: colL, x1: colR, y0: top, y1: top + avail * 0.58, kingdom: true, min: 56},
+            {cols: 3, rows: 2, x0: colL, x1: colR, y0: top, y1: bottom, kingdom: false, min: 46}
+          ];
+      const tileRegion = options.find((r) => sizeOf(r) >= r.min) || null;
+      const cellW = tileRegion ? (tileRegion.x1 - tileRegion.x0) / tileRegion.cols : 0;
+      const cellH = tileRegion ? (tileRegion.y1 - tileRegion.y0) / tileRegion.rows : 0;
+      const tilePx = tileRegion ? sizeOf(tileRegion) : 0;
+      if (labelsEl && tileRegion) labelsEl.style.setProperty("--cell", `${Math.max(64, cellW - 6)}px`);
+      if (tileRegion) {
+        theoriesOn = true;
+        const s = (tilePx * upp) / 1.16;
+        theoryItems.forEach((it, i) => {
+          const c = i % tileRegion.cols;
+          const r = Math.floor(i / tileRegion.cols);
+          const px = tileRegion.x0 + cellW * (c + 0.5);
+          const py = tileRegion.y0 + cellH * r + (cellH - 22) / 2;
+          it.base = s;
+          set(it.g, toWorld(px, py, -1));
+        });
+      }
+
+      // kingdom + sparkle at the bottom of the left column, or tucked behind
+      // the panel when the theory tiles need the whole column.
+      if (theoriesOn && !tileRegion.kingdom) {
+        book.scale.setScalar(0.9);
+        set(book, new THREE.Vector3(2.6, -1.2, -1));
+        set(sparkle, new THREE.Vector3(2.6, 0.4, -1));
+        sparkle.scale.setScalar(1);
+        theoryGroup.visible = true;
+        if (labelsEl) labelsEl.hidden = false;
+        return;
+      }
+      const kTop = theoriesOn && !wideRight ? tileRegion.y1 : top;
+      const kH = Math.max(bottom - kTop, 120);
+      const bookPx = Math.min(colW * 0.92, kH * 1.25);
+      const bookScale = (bookPx * upp) / 3.6;
+      book.scale.setScalar(Math.min(0.9, bookScale));
+      set(book, toWorld(colC, bottom - Math.min(kH * 0.38, bookPx * 0.32), -1));
+      const sp = toWorld(colC + bookPx * 0.18, bottom - Math.min(kH * 0.78, bookPx * 0.78), -1);
+      set(sparkle, sp);
+      sparkle.scale.setScalar(Math.min(1, bookScale / 0.75));
     }
-    for (const f of floaters) {
-      if (f.obj === book || f.obj === sparkle) f.baseY = f.obj.position.y;
-    }
+    theoryGroup.visible = theoriesOn;
+    if (labelsEl) labelsEl.hidden = !theoriesOn;
   };
   layout();
-  addFloat(book, {amp: 0.12, period: 8});
-  addFloat(sparkle, {amp: 0.1, period: 6});
+  for (const [obj, a] of anchors) obj.position.copy(a.target);
 
   // --- State -----------------------------------------------------------------
   const state = {
@@ -322,7 +438,8 @@ export function createScene(canvas, {theme = "dark", paused = false} = {}) {
     raf: 0,
     clock: new THREE.Clock(),
     settleFrames: 0,
-    visible: true
+    visible: true,
+    hovered: null
   };
 
   const targetColors = () => PALETTE[state.theme];
@@ -393,10 +510,41 @@ export function createScene(canvas, {theme = "dark", paused = false} = {}) {
       glow.intensity = 2;
     }
 
-    camera.position.y = 0.6 - state.scroll * 1.0;
-    root.rotation.y = state.scroll * 0.3;
-    target.set(state.eased.x * 0.35, state.eased.y * 0.2, 0);
+    // anchored objects (kingdom, sparkle, theory tiles) ease to their slots
+    const ease = live ? 0.12 : 1;
+    for (const [obj, a] of anchors) {
+      const bob = live ? Math.sin((t / a.period) * Math.PI * 2 + a.phase) * a.amp : 0;
+      obj.position.x += (a.target.x - obj.position.x) * ease;
+      obj.position.y += (a.target.y + bob - obj.position.y) * ease;
+      obj.position.z += (a.target.z - obj.position.z) * ease;
+    }
+
+    // theory tiles: gentle 3D rock, pop + face the viewer on hover
+    for (const it of theoryItems) {
+      const on = state.hovered === it.th.id;
+      it.hover += ((on ? 1 : 0) - it.hover) * (live ? 0.18 : 1);
+      const idleY = live ? Math.sin(t * 0.55 + it.phase) * 0.3 : 0.2;
+      const idleX = live ? Math.sin(t * 0.4 + it.phase) * 0.1 : -0.08;
+      it.g.rotation.y = idleY * (1 - it.hover);
+      it.g.rotation.x = idleX * (1 - it.hover);
+      it.g.scale.setScalar(it.base * (1 + 0.16 * it.hover));
+    }
+
+    camera.position.y = 0.6;
+    target.set(state.eased.x * 0.12, state.eased.y * 0.08, 0);
     camera.lookAt(target);
+
+    // HTML labels under each tile
+    if (labelsEl && theoriesOn) {
+      const v = new THREE.Vector3();
+      for (const it of theoryItems) {
+        v.set(it.g.position.x, it.g.position.y - 0.62 * it.g.scale.x, it.g.position.z).project(camera);
+        const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
+        it.label.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateX(-50%)`;
+        it.label.classList.toggle("is-hover", state.hovered === it.th.id);
+      }
+    }
 
     renderer.render(scene, camera);
 
@@ -418,20 +566,52 @@ export function createScene(canvas, {theme = "dark", paused = false} = {}) {
   }
 
   // --- Events ----------------------------------------------------------------
-  const onPointer = (e) => {
-    state.pointer.set((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
-  };
-  const onScroll = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    state.scroll = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-    if (state.paused) startSettle(2);
-  };
   const raycaster = new THREE.Raycaster();
-  const onClick = (e) => {
-    if (e.target.closest && e.target.closest(".card, a, button, input, textarea, [role=dialog]")) return;
+  const overUi = (target) =>
+    target && target.closest && target.closest(".card, a, button, input, textarea, label, [role=dialog], .palette, .lightbox, .sheet");
+  const pick = (e) => {
     const ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
     raycaster.setFromCamera(ndc, camera);
-    if (raycaster.intersectObject(sparkle, true).length) twinkle();
+    return raycaster;
+  };
+  const theoryAt = (e) => {
+    if (!theoriesOn || overUi(e.target)) return null;
+    const hit = pick(e).intersectObject(theoryGroup, true)[0];
+    return hit ? hit.object.userData.theory || null : null;
+  };
+
+  const onPointer = (e) => {
+    state.pointer.set((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
+    const id = theoryAt(e);
+    if (id !== state.hovered) {
+      state.hovered = id;
+      document.documentElement.classList.toggle("theory-hover", Boolean(id));
+      if (state.paused) startSettle(20);
+    }
+  };
+  let scrollRaf = 0;
+  const onScroll = () => {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      layout();
+      if (state.paused) {
+        for (const [obj, a] of anchors) obj.position.copy(a.target);
+        startSettle(2);
+      }
+    });
+  };
+  const onClick = (e) => {
+    if (overUi(e.target)) return;
+    const id = theoryAt(e);
+    if (id) {
+      const th = theories.find((x) => x.id === id);
+      state.hovered = null;
+      document.documentElement.classList.remove("theory-hover");
+      onSelect(th.project);
+      return;
+    }
+    if (pick(e).intersectObject(sparkle, true).length) twinkle();
   };
   let resizeT;
   const onResize = () => {
@@ -482,6 +662,8 @@ export function createScene(canvas, {theme = "dark", paused = false} = {}) {
       window.removeEventListener("click", onClick);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
+      document.documentElement.classList.remove("theory-hover");
+      theoryItems.forEach((it) => it.label?.remove());
       scene.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
         if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());

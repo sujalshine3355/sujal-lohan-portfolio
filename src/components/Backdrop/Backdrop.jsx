@@ -1,11 +1,17 @@
 import {useEffect, useRef} from "react";
+import {useNavigate} from "react-router-dom";
 
 // Mounts the Three.js scene after first paint; three.js ships in its own
-// chunk so it never blocks the page content.
+// chunk so it never blocks the page content. Clicking a design-theory tile
+// in the scene opens its related case study.
 export default function Backdrop({theme, paused}) {
   const canvasRef = useRef(null);
+  const labelsRef = useRef(null);
   const sceneRef = useRef(null);
   const initial = useRef({theme, paused});
+  const navigate = useNavigate();
+  const navRef = useRef(navigate);
+  navRef.current = navigate;
 
   useEffect(() => {
     let cancelled = false;
@@ -14,7 +20,11 @@ export default function Backdrop({theme, paused}) {
       import("./Scene.js").then(({createScene}) => {
         if (cancelled || !canvasRef.current) return;
         try {
-          handle = createScene(canvasRef.current, initial.current);
+          handle = createScene(canvasRef.current, {
+            ...initial.current,
+            labelsEl: labelsRef.current,
+            onSelect: (slug) => navRef.current(`/work/${slug}`)
+          });
           sceneRef.current = handle;
           canvasRef.current.classList.add("is-ready");
         } catch {
@@ -41,6 +51,7 @@ export default function Backdrop({theme, paused}) {
     <div className="backdrop" aria-hidden="true">
       <canvas ref={canvasRef} className="backdrop__canvas" />
       <div className="backdrop__vignette" />
+      <div ref={labelsRef} className="backdrop__labels" hidden />
     </div>
   );
 }
