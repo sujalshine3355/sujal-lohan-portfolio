@@ -1,14 +1,11 @@
 import {useState} from "react";
 import {links, socials} from "../data/site.js";
-import {SOCIAL_ICONS, IconCopy, IconCheck, IconPhone, IconFile, IconArrowRight} from "../components/Icons.jsx";
+import {SOCIAL_ICONS, IconCopy, IconCheck, IconPhone, IconFile, IconArrowRight, IconWhatsApp} from "../components/Icons.jsx";
 import Crumb from "./Crumb.jsx";
 
 const SERVICES = ["Brand identity", "Website / UI", "Motion & video", "3D design", "Social & campaigns", "Exhibition", "Something else"];
-
-const encode = (data) =>
-  Object.keys(data)
-    .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(data[k])}`)
-    .join("&");
+const BUDGETS = ["Under ₹25k", "₹25k–75k", "₹75k–2L", "₹2L+", "Not sure yet"];
+const TIMELINES = ["As soon as possible", "Within a month", "1–3 months", "Flexible"];
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
@@ -28,13 +25,13 @@ export default function Contact() {
   const submit = async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
     setStatus("sending");
     try {
       const res = await fetch("/", {
         method: "POST",
         headers: {"Content-Type": "application/x-www-form-urlencoded"},
-        body: encode({"form-name": "project-brief", ...data})
+        // URLSearchParams keeps repeated keys, so every ticked service is sent.
+        body: new URLSearchParams(new FormData(form)).toString()
       });
       if (!res.ok) throw new Error(String(res.status));
       setStatus("sent");
@@ -87,6 +84,26 @@ export default function Contact() {
               ))}
             </div>
           </fieldset>
+          <div className="form__row">
+            <label className="field">
+              <span className="mono-label">Budget <small>(optional)</small></span>
+              <select name="budget" defaultValue="">
+                <option value="">Choose a range</option>
+                {BUDGETS.map((b) => (
+                  <option key={b}>{b}</option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span className="mono-label">Timeline <small>(optional)</small></span>
+              <select name="timeline" defaultValue="">
+                <option value="">When do you need it?</option>
+                {TIMELINES.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </label>
+          </div>
           <label className="field">
             <span className="mono-label">Tell me about the project</span>
             <textarea name="message" rows="5" required placeholder="What are you making, for whom, and by when?" />
@@ -94,6 +111,7 @@ export default function Contact() {
           <button className="btn btn--primary" type="submit" disabled={status === "sending"}>
             {status === "sending" ? "Sending…" : "Send brief"} <IconArrowRight size={16} />
           </button>
+          <p className="form__note">Your details are used only to reply to your brief, never shared. I usually reply within two working days.</p>
           <p className="form__status" role="status">
             {status === "sent" && "Thank you! Your brief is in. I'll get back to you soon."}
             {status === "error" && (
@@ -118,6 +136,9 @@ export default function Contact() {
             <p className="mono-label">Phone</p>
             <a className="contact__big" href={links.phoneHref}>
               <IconPhone size={18} /> {links.phone}
+            </a>
+            <a className="btn btn--ghost btn--sm" href={links.whatsapp} target="_blank" rel="noopener noreferrer">
+              <IconWhatsApp size={14} /> Message on WhatsApp
             </a>
           </div>
           <div className="contact__card">

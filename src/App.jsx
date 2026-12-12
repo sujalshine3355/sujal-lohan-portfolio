@@ -1,5 +1,6 @@
-import {useCallback, useEffect, useState} from "react";
-import {Routes, Route, useLocation} from "react-router-dom";
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from "react";
+import {Routes, Route, useLocation, useNavigationType} from "react-router-dom";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import Backdrop from "./components/Backdrop/Backdrop.jsx";
 import ProfileHeader from "./components/ProfileHeader.jsx";
 import SideNav from "./components/SideNav.jsx";
@@ -24,10 +25,14 @@ const PAGES = [
   {path: "/contact", label: "Contact", Icon: IconMail}
 ];
 
-const prefersLight = () => window.matchMedia?.("(prefers-color-scheme: light)").matches;
+const prefersLight = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: light)").matches;
 
 export default function App() {
-  const {pathname} = useLocation();
+  const location = useLocation();
+  const {pathname} = location;
+  const navType = useNavigationType();
+  const mainRef = useRef(null);
+  const scrolls = useRef(new Map());
   const [isDark, setIsDark] = useLocalStorage("sl-dark", !prefersLight());
   const [paused, setPaused] = useLocalStorage("sl-paused", prefersReducedMotion());
   const [palette, setPalette] = useState(false);
@@ -44,10 +49,24 @@ export default function App() {
     if (paused) document.querySelectorAll("video").forEach((v) => v.pause());
   }, [paused]);
 
-  // Scroll to top on route change; keep focus sensible for keyboard users.
+  // Remember scroll per history entry: Back/Forward restores it, new
+  // navigations start at the top and move focus to the content.
+  const currentKey = useRef(location.key);
   useEffect(() => {
-    window.scrollTo({top: 0, behavior: "instant"});
-  }, [pathname]);
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    const save = () => scrolls.current.set(currentKey.current, window.scrollY);
+    window.addEventListener("scroll", save, {passive: true});
+    return () => window.removeEventListener("scroll", save);
+  }, []);
+  useLayoutEffect(() => {
+    currentKey.current = location.key;
+    if (navType === "POP") {
+      window.scrollTo({top: scrolls.current.get(location.key) || 0, behavior: "instant"});
+    } else {
+      window.scrollTo({top: 0, behavior: "instant"});
+      if (document.activeElement && document.activeElement !== document.body) mainRef.current?.focus({preventScroll: true});
+    }
+  }, [location.key, navType]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -84,9 +103,10 @@ export default function App() {
             onPause={togglePause}
             onSearch={() => setPalette(true)}
           />
-          <main id="main" className="card panel" tabIndex={-1}>
+          <main id="main" className="card panel" tabIndex={-1} ref={mainRef}>
             <div className="panel__inner" key={pathname}>
-              <Routes>
+              <ErrorBoundary>
+                <Routes>
                 <Route path="/" element={<About />} />
                 <Route path="/work" element={<Work />} />
                 <Route path="/work/:slug" element={<Project paused={paused} />} />
@@ -95,6 +115,7 @@ export default function App() {
                 <Route path="/contact" element={<Contact />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </ErrorBoundary>
             </div>
           </main>
         </div>

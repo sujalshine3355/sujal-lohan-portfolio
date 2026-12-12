@@ -2,6 +2,7 @@ import {Link} from "react-router-dom";
 import {Sparkle, IconArrow} from "./Icons.jsx";
 import ToolIcon from "./ToolIcon.jsx";
 import {getTool} from "../data/site.js";
+import {srcSet, SIZES} from "../data/media.js";
 
 export default function ProjectCard({project, index = 0, eager = false}) {
   const {slug, title, subtitle, category, year, cover} = project;
@@ -10,6 +11,8 @@ export default function ProjectCard({project, index = 0, eager = false}) {
       <span className="pcard__frame">
         <img
           src={cover.src}
+          srcSet={srcSet(cover.src, cover.w)}
+          sizes={SIZES.card}
           alt={cover.alt}
           width={cover.w}
           height={cover.h}
@@ -24,7 +27,7 @@ export default function ProjectCard({project, index = 0, eager = false}) {
       </span>
       <span className="pcard__row">
         <span className="pcard__meta mono-label">
-          {category} · {year}
+          {category} <span className="nowrap">· {year}</span>
         </span>
         <span className="pcard__tools" aria-label={`Made with ${project.tools.map((t) => getTool(t)?.name).join(", ")}`}>
           {project.tools.map((t) => (

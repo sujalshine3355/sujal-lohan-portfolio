@@ -1,3 +1,4 @@
+import {srcSet} from "../data/media.js";
 import {Link} from "react-router-dom";
 import {tools} from "../data/site.js";
 import {projects} from "../data/projects.js";
@@ -25,7 +26,7 @@ export default function Toolkit() {
               </span>
               <span className="tool-card__peek" aria-hidden="true">
                 {list.slice(0, 3).map((p) => (
-                  <img key={p.slug} src={p.cover.src} alt="" width="60" height="40" loading="lazy" />
+                  <img key={p.slug} src={p.cover.src} srcSet={srcSet(p.cover.src, p.cover.w)} sizes="60px" alt="" width="60" height="40" loading="lazy" />
                 ))}
               </span>
             </Link>

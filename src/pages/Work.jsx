@@ -1,9 +1,9 @@
-import {useSearchParams} from "react-router-dom";
+import {Link, useSearchParams} from "react-router-dom";
 import {FILTERS, projects} from "../data/projects.js";
 import {tools, getTool} from "../data/site.js";
 import ProjectCard from "../components/ProjectCard.jsx";
 import ToolIcon from "../components/ToolIcon.jsx";
-import {IconClose} from "../components/Icons.jsx";
+import {IconClose, IconArrowRight} from "../components/Icons.jsx";
 import Crumb from "./Crumb.jsx";
 import CtaStrip from "./CtaStrip.jsx";
 
@@ -19,7 +19,7 @@ export default function Work() {
   };
 
   const byTool = tool ? projects.filter((p) => p.tools.includes(tool.id)) : projects;
-  const list = (active === "all" ? byTool : byTool.filter((p) => p.filters.includes(active))).sort(
+  const list = [...(active === "all" ? byTool : byTool.filter((p) => p.filters.includes(active)))].sort(
     (a, b) => b.year - a.year
   );
 
@@ -96,13 +96,26 @@ export default function Work() {
       )}
 
       <p className="sr-only" aria-live="polite">
-        Showing {list.length} projects{tool ? ` made with ${tool.name}` : ""}
+        Showing {list.length} {list.length === 1 ? "project" : "projects"}{tool ? ` made with ${tool.name}` : ""}
       </p>
       {list.length ? (
         <div className="grid grid--2 work__grid" key={`${active}-${tool?.id}`}>
           {list.map((p, i) => (
             <ProjectCard key={p.slug} project={p} index={i} eager={i < 2} />
           ))}
+          {list.length % 2 === 1 && (
+            <Link to="/contact" className="pcard pcard--cta" style={{"--i": list.length}}>
+              <span className="pcard__cta-inner">
+                <span className="mono-label">Your project here</span>
+                <span className="pcard__cta-title">
+                  Have something <em>in mind?</em>
+                </span>
+                <span className="btn btn--primary">
+                  Start a project <IconArrowRight size={16} />
+                </span>
+              </span>
+            </Link>
+          )}
         </div>
       ) : (
         <p className="empty">

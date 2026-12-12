@@ -37,12 +37,12 @@ const PALETTE = {
     wall: "#efe9df",
     hemiSky: "#ffffff",
     hemiGround: "#cfc6b8",
-    hemiI: 0.9,
+    hemiI: 1.2,
     dirI: 1.1,
     particle: "#c8102a",
     tile: "#ffffff",
     ink: "#1a1616",
-    soft: "#b3aba0",
+    soft: "#8c8478",
     dominant: "#d9d3c7",
     secondary: "#5d6380"
   }
@@ -100,12 +100,16 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
   const camera = new THREE.PerspectiveCamera(45, vw() / vh(), 0.1, 60);
   camera.position.set(0, 0.6, 9);
   const target = new THREE.Vector3();
+  const labelVec = new THREE.Vector3();
 
   // Lights
   const hemi = new THREE.HemisphereLight(pal0.hemiSky, pal0.hemiGround, pal0.hemiI);
   const dir = new THREE.DirectionalLight("#fff4e6", pal0.dirI);
   dir.position.set(5, 6, 4);
-  scene.add(hemi, dir);
+  // Soft front fill so the faces of the theory tiles read clearly.
+  const fill = new THREE.DirectionalLight("#ffffff", 0.6);
+  fill.position.set(0, 0.5, 6);
+  scene.add(hemi, dir, fill);
 
   const root = new THREE.Group();
   scene.add(root);
@@ -230,17 +234,7 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
     addFloat(g, {amp: 0.1});
   }
 
-  // --- Wireframe torus knot (UI/web nod) -----------------------------------
-  let knot = null;
-  if (!isMobile) {
-    knot = new THREE.Mesh(
-      new THREE.TorusKnotGeometry(0.9, 0.04, 64, 8),
-      new THREE.MeshBasicMaterial({color: ACCENT, wireframe: true, transparent: true, opacity: 0.25})
-    );
-    knot.position.set(-3.5, 1.8, -4);
-    root.add(knot);
-    addFloat(knot, {amp: 0.15});
-  }
+  const knot = null;
 
   // --- Particles -----------------------------------------------------------
   const pCount = isMobile ? 90 : 220;
@@ -283,8 +277,15 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
   );
   star.geometry.center();
   const crescentPivot = new THREE.Group();
+  // A true crescent (two offset circles), like the one in her logo.
+  // Outer circle r=0.62 at (0,0), inner r=0.56 at (-0.2,0); they meet at
+  // (-0.277, +-0.555), i.e. 116.5 deg on the outer and 97.9 deg on the inner circle.
+  const d2r = THREE.MathUtils.degToRad;
+  const crescentShape = new THREE.Shape();
+  crescentShape.absarc(0, 0, 0.62, d2r(116.5), d2r(-116.5), true);
+  crescentShape.absarc(-0.2, 0, 0.56, d2r(-97.9), d2r(97.9), false);
   const crescent = new THREE.Mesh(
-    new THREE.TorusGeometry(0.6, 0.03, 8, 48, 4.2),
+    new THREE.ExtrudeGeometry(crescentShape, {depth: 0.03, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2, curveSegments: 48}),
     new THREE.MeshStandardMaterial({color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.6})
   );
   crescentPivot.add(crescent);
@@ -301,6 +302,10 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
     secondary: std("secondary", {roughness: 0.6, flatShading: false}),
     accent: new THREE.MeshStandardMaterial({color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.55, roughness: 0.4})
   };
+  // Tiles sit close to the camera: no fog tint; ink and soft strokes glow a
+  // little so they read as ink, not grey, whatever the key light does.
+  for (const m of Object.values(tMats)) m.fog = false;
+  for (const k of ["ink", "soft"]) tMats[k].emissiveIntensity = 0.35;
   tMats.accent.userData.faint = new THREE.MeshBasicMaterial({color: ACCENT, transparent: true, opacity: 0.35});
   const theoryGroup = new THREE.Group();
   scene.add(theoryGroup);
@@ -340,19 +345,35 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
   };
   const unitsPerPx = () => (2 * 10 * Math.tan(THREE.MathUtils.degToRad(22.5))) / vh();
 
+  // Header and side-nav heights, read only on resize (not on every scroll
+  // frame, which would force a layout each time).
+  let chrome = null;
+  let remeasure = false;
+  const measureChrome = () => {
+    const header = document.querySelector(".header");
+    const nav = document.querySelector(".sidenav");
+    chrome = {headerH: header ? header.offsetHeight : 190, navH: nav ? nav.offsetHeight : 240};
+    remeasure = false;
+  };
   let theoriesOn = false;
+  let tilesPossible = false;
   // --- Layout per viewport (re-run on resize and scroll) -----------------------
   const layout = () => {
     const w = vw();
     const h = vh();
     const set = (obj, p) => anchors.get(obj).target.copy(p);
+    book.visible = sparkle.visible = true;
+    root.visible = true;
     theoriesOn = false;
+    tilesPossible = false;
     const bp = window.innerWidth; // matches the CSS media queries
     if (bp < 768) {
+      root.visible = false; // no free space beside the content: show nothing
       book.scale.setScalar(0.9);
       set(book, new THREE.Vector3(0, -2.2, -2));
       set(sparkle, new THREE.Vector3(0, -0.6, -2));
     } else if (bp <= 1024) {
+      root.visible = false;
       book.scale.setScalar(0.9);
       set(book, new THREE.Vector3(2.6, -1.2, -1));
       set(sparkle, new THREE.Vector3(2.6, 0.4, -1));
@@ -360,10 +381,8 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
       // Free space = the column under the sticky side nav (plus the left
       // gutter), and the right gutter on very wide screens.
       const gx = Math.max((w - 1320) / 2, 0);
-      const header = document.querySelector(".header");
-      const nav = document.querySelector(".sidenav");
-      const headerH = header ? header.offsetHeight : 190;
-      const navH = nav ? nav.offsetHeight : 240;
+      if (!chrome || remeasure) measureChrome();
+      const {headerH, navH} = chrome;
       const navBottom = Math.max(20 + navH, 20 + headerH + 16 + navH - window.scrollY);
       const colL = Math.max(8, gx - 40);
       const colR = gx + 20 + 232;
@@ -376,16 +395,23 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
 
       // theories: try arrangements in order of preference and keep the first
       // that leaves tiles big enough to read. Theories win over the kingdom.
-      const avail = bottom - top;
       const sizeOf = (r) => Math.min((r.x1 - r.x0) / r.cols - 16, (r.y1 - r.y0) / r.rows - 30, 110);
-      const options = wideRight
-        ? [{cols: 1, rows: 6, x0: w - gx + 10, x1: w - 10, y0: 30, y1: h - 20, kingdom: true, min: 46}]
-        : [
-            {cols: 2, rows: 3, x0: colL, x1: colR, y0: top, y1: top + avail * 0.62, kingdom: true, min: 60},
-            {cols: 3, rows: 2, x0: colL, x1: colR, y0: top, y1: top + avail * 0.58, kingdom: true, min: 56},
-            {cols: 3, rows: 2, x0: colL, x1: colR, y0: top, y1: bottom, kingdom: false, min: 46}
-          ];
-      const tileRegion = options.find((r) => sizeOf(r) >= r.min) || null;
+      const regionFor = (t) => {
+        const avail = bottom - t;
+        const options = wideRight
+          ? [{cols: 1, rows: 6, x0: w - gx + 10, x1: w - 10, y0: 30, y1: h - 20, kingdom: true, min: 46}]
+          : [
+              {cols: 2, rows: 3, x0: colL, x1: colR, y0: t, y1: t + avail * 0.62, kingdom: true, min: 60},
+              {cols: 3, rows: 2, x0: colL, x1: colR, y0: t, y1: t + avail * 0.58, kingdom: true, min: 56},
+              {cols: 3, rows: 2, x0: colL, x1: colR, y0: t, y1: bottom, kingdom: false, min: 46}
+            ];
+        return options.find((r) => sizeOf(r) >= r.min) || null;
+      };
+      const tileRegion = regionFor(top);
+      // Can the tiles appear at all on this screen (once the nav is stuck)?
+      // Drives the "spot them in the background" hint on the About page.
+      tilesPossible = !!(tileRegion || regionFor(20 + navH + 18));
+      document.documentElement.classList.toggle("theory-tiles", tilesPossible);
       const cellW = tileRegion ? (tileRegion.x1 - tileRegion.x0) / tileRegion.cols : 0;
       const cellH = tileRegion ? (tileRegion.y1 - tileRegion.y0) / tileRegion.rows : 0;
       const tilePx = tileRegion ? sizeOf(tileRegion) : 0;
@@ -407,9 +433,8 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
       // the panel when the theory tiles need the whole column.
       if (theoriesOn && !tileRegion.kingdom) {
         book.scale.setScalar(0.9);
-        set(book, new THREE.Vector3(2.6, -1.2, -1));
-        set(sparkle, new THREE.Vector3(2.6, 0.4, -1));
-        sparkle.scale.setScalar(1);
+        // Never park the kingdom behind the glass panel (it smears): hide it.
+        book.visible = sparkle.visible = false;
         theoryGroup.visible = true;
         if (labelsEl) labelsEl.hidden = false;
         return;
@@ -426,6 +451,7 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
     }
     theoryGroup.visible = theoriesOn;
     if (labelsEl) labelsEl.hidden = !theoriesOn;
+    if (bp <= 1024) document.documentElement.classList.remove("theory-tiles");
   };
   layout();
   for (const [obj, a] of anchors) obj.position.copy(a.target);
@@ -469,6 +495,7 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
     hemi.color.lerp(c.hemiSky, k);
     hemi.groundColor.lerp(c.hemiGround, k);
     hemi.intensity += (p.hemiI - hemi.intensity) * k;
+    for (const k of ["ink", "soft"]) tMats[k].emissive.copy(tMats[k].color);
     dir.intensity += (p.dirI - dir.intensity) * k;
     return moving;
   };
@@ -496,13 +523,13 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
       }
       book.rotation.z = Math.sin((t / 10) * Math.PI * 2) * THREE.MathUtils.degToRad(2);
       if (knot) knot.rotation.y += 0.1 * dt;
-      crescentPivot.rotation.z += 0.4 * dt;
+      crescentPivot.rotation.z = Math.sin((t / 9) * Math.PI * 2) * THREE.MathUtils.degToRad(4);
       particles.rotation.y += 0.01 * dt;
 
-      state.eased.lerp(state.pointer, 0.05);
+      state.eased.lerp(state.pointer, 1 - Math.exp(-dt * 3));
       if (t > state.nextTwinkle) {
         state.twinkleAt = t;
-        state.nextTwinkle = t + 7;
+        state.nextTwinkle = t + rand(6, 11);
       }
     }
 
@@ -512,7 +539,7 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
       const k = since / 0.6;
       const s = k < 0.5 ? 1 + 0.35 * easeOutBack(k * 2) : 1.35 - 0.35 * ((k - 0.5) * 2);
       star.scale.setScalar(s);
-      star.rotation.z = (Math.PI / 2) * easeOutBack(Math.min(1, k * 1.2));
+      star.rotation.z = (Math.PI / 4) * easeOutBack(Math.min(1, k * 1.2));
       glow.intensity = 2 + 3 * Math.sin(k * Math.PI);
     } else {
       star.scale.setScalar(1);
@@ -520,7 +547,8 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
     }
 
     // anchored objects (kingdom, sparkle, theory tiles) ease to their slots
-    const ease = live ? 0.12 : 1;
+    // Frame-rate independent easing (same feel at 60 and 120 Hz).
+    const ease = live ? 1 - Math.exp(-dt * 6) : 1;
     for (const [obj, a] of anchors) {
       const bob = live ? Math.sin((t / a.period) * Math.PI * 2 + a.phase) * a.amp : 0;
       obj.position.x += (a.target.x - obj.position.x) * ease;
@@ -531,12 +559,12 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
     // theory tiles: gentle 3D rock, pop + face the viewer on hover
     for (const it of theoryItems) {
       const on = state.hovered === it.th.id;
-      it.hover += ((on ? 1 : 0) - it.hover) * (live ? 0.18 : 1);
-      const idleY = live ? Math.sin(t * 0.55 + it.phase) * 0.3 : 0.2;
-      const idleX = live ? Math.sin(t * 0.4 + it.phase) * 0.1 : -0.08;
+      it.hover += ((on ? 1 : 0) - it.hover) * (live ? 1 - Math.exp(-dt * 12) : 1);
+      const idleY = live ? Math.sin(t * 0.55 + it.phase) * 0.1 : 0.08;
+      const idleX = live ? Math.sin(t * 0.4 + it.phase) * 0.04 : -0.03;
       it.g.rotation.y = idleY * (1 - it.hover);
       it.g.rotation.x = idleX * (1 - it.hover);
-      it.g.scale.setScalar(it.base * (1 + 0.16 * it.hover));
+      it.g.scale.setScalar(it.base * (1 + 0.1 * it.hover));
     }
 
     camera.position.y = 0.6;
@@ -545,7 +573,7 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
 
     // HTML labels under each tile
     if (labelsEl && theoriesOn) {
-      const v = new THREE.Vector3();
+      const v = labelVec;
       for (const it of theoryItems) {
         v.set(it.g.position.x, it.g.position.y - 0.62 * it.g.scale.x, it.g.position.z).project(camera);
         const x = (v.x * 0.5 + 0.5) * vw();
@@ -629,6 +657,7 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
       camera.aspect = vw() / vh();
       camera.updateProjectionMatrix();
       renderer.setSize(vw(), vh(), false);
+      remeasure = true;
       layout();
       startSettle(2);
     }, 80);
@@ -643,6 +672,18 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
   window.addEventListener("click", onClick);
   const ro = new ResizeObserver(onResize);
   ro.observe(canvas);
+  for (const el of document.querySelectorAll(".header, .sidenav")) ro.observe(el);
+  // If the GPU drops the context, stop and fall back to the CSS gradient.
+  const onContextLost = (e) => {
+    e.preventDefault();
+    cancelAnimationFrame(state.raf);
+    state.raf = 0;
+    disposed = true;
+    canvas.classList.remove("is-ready");
+    if (labelsEl) labelsEl.hidden = true;
+    document.documentElement.classList.remove("theory-tiles");
+  };
+  canvas.addEventListener("webglcontextlost", onContextLost);
   document.addEventListener("visibilitychange", onVisibility);
 
   function startLoop() {
@@ -673,8 +714,11 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
       else startLoop();
     },
     dispose() {
+      document.documentElement.classList.remove("theory-tiles");
       disposed = true;
       cancelAnimationFrame(state.raf);
+      cancelAnimationFrame(scrollRaf);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("click", onClick);
@@ -688,6 +732,7 @@ export function createScene(canvas, {theme = "dark", paused = false, labelsEl = 
         if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
       });
       renderer.dispose();
+      renderer.forceContextLoss();
     }
   };
 }

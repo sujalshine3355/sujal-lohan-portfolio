@@ -7,3 +7,6 @@ assets/
 .DS_Store
 .netlify/
 .claude/
+dist-ssr/
+playwright-report/
+test-results/

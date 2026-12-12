@@ -3,6 +3,7 @@ import {Link, useParams} from "react-router-dom";
 import {projects, getProject} from "../data/projects.js";
 import {links, getTool} from "../data/site.js";
 import {theories} from "../data/theories.js";
+import {srcSet, SIZES} from "../data/media.js";
 import ToolIcon from "../components/ToolIcon.jsx";
 import Lightbox from "../components/Lightbox.jsx";
 import {IconArrowLeft, IconArrowRight, IconArrow} from "../components/Icons.jsx";
@@ -14,12 +15,13 @@ function Video({id, paused}) {
   return (
     <div className="video">
       <video
-        src={`/video/${id}.mp4#t=0.1`}
+        src={`/video/${id}.mp4`}
+        poster={`/video/${id}.webp`}
         controls
         playsInline
         muted
         loop
-        preload="metadata"
+        preload="none"
         onMouseEnter={(e) => !paused && e.currentTarget.play().catch(() => {})}
         onMouseLeave={(e) => e.currentTarget.pause()}
       />
@@ -32,12 +34,6 @@ export default function Project({paused}) {
   const project = getProject(slug);
   const theory = theories.find((t) => t.project === slug);
   const [lb, setLb] = useState(null);
-  const [lbSlug, setLbSlug] = useState(slug);
-  if (lbSlug !== slug) {
-    // moving to another project closes any open image
-    setLbSlug(slug);
-    setLb(null);
-  }
 
   const allImages = useMemo(() => (project ? project.groups.flatMap((g) => g.images) : []), [project]);
   const close = useCallback(() => setLb(null), []);
@@ -66,6 +62,8 @@ export default function Project({paused}) {
       <figure className="project__hero">
         <img
           src={project.cover.src}
+          srcSet={srcSet(project.cover.src, project.cover.w)}
+          sizes={SIZES.hero}
           alt={project.cover.alt}
           width={project.cover.w}
           height={project.cover.h}
@@ -193,7 +191,16 @@ export default function Project({paused}) {
                       onClick={() => setLb(n)}
                       aria-label={`Open image: ${im.alt}`}
                     >
-                      <img src={im.src} alt={im.alt} width={im.w} height={im.h} loading="lazy" decoding="async" />
+                      <img
+                        src={im.src}
+                        srcSet={srcSet(im.src, im.w)}
+                        sizes={SIZES.gallery}
+                        alt={im.alt}
+                        width={im.w}
+                        height={im.h}
+                        loading="lazy"
+                        decoding="async"
+                      />
                     </button>
                   );
                 })}

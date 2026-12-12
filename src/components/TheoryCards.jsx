@@ -9,6 +9,7 @@ const soft = "var(--muted)";
 const accent = "var(--accent)";
 
 const DIAGRAMS = {
+  // Coordinates rounded so build-time HTML and the browser agree exactly.
   gestalt: (
     <g>
       {[90, 210, 330].map((d) => {
@@ -22,7 +23,8 @@ const DIAGRAMS = {
         const y1 = cy + Math.sin(toC - g) * r;
         const x2 = cx + Math.cos(toC + g) * r;
         const y2 = cy + Math.sin(toC + g) * r;
-        return <path key={d} d={`M${cx} ${cy} L${x1} ${y1} A${r} ${r} 0 1 0 ${x2} ${y2} Z`} fill={ink} />;
+        const f = (n) => n.toFixed(2);
+        return <path key={d} d={`M${f(cx)} ${f(cy)} L${f(x1)} ${f(y1)} A${r} ${r} 0 1 0 ${f(x2)} ${f(y2)} Z`} fill={ink} />;
       })}
     </g>
   ),

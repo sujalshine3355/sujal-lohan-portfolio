@@ -82,7 +82,7 @@ export default function ProfileHeader() {
       <div className="header__top">
         <Link to="/" className="identity" aria-label={`${profile.fullName}, home`}>
           <span className="avatar">
-            <img src={profile.portrait} alt={`Portrait of ${profile.fullName}`} width="72" height="72" />
+            <img src="/brand/portrait-160.webp" alt={`Portrait of ${profile.fullName}`} width="72" height="72" />
           </span>
           <span className="identity__text">
             <span className="identity__name">

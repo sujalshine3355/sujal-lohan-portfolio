@@ -26,7 +26,6 @@
     <link rel="icon" type="image/png" sizes="256x256" href="/brand/logo.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" as="image" href="/brand/portrait.webp" type="image/webp" />
     <script>
       // Apply the saved/system theme before first paint (no flash).
       (function () {
@@ -43,9 +42,9 @@
     <!-- Static twin of the contact form so Netlify Forms detects it at deploy. -->
     <form name="project-brief" data-netlify="true" netlify-honeypot="bot-field" hidden>
       <input name="bot-field" /><input name="name" /><input name="email" type="email" />
-      <input name="services" /><textarea name="message"></textarea>
+      <input name="services" /><select name="budget"></select><select name="timeline"></select><textarea name="message"></textarea>
     </form>
-    <div id="root"><!--noscript--></div>
+    <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

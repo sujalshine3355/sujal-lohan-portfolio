@@ -1,7 +1,14 @@
 // Single source of truth for profile content. Plain ESM (no JSX, no asset
 // imports) so scripts/prerender.mjs can import it in Node too.
 
-export const SITE_URL = "https://sujal-lohan.netlify.app";
+// Set SITE_URL in Netlify (Site settings > Environment variables) to the real
+// domain; Netlify's own URL variable is the fallback, then a placeholder.
+/* global __SITE_URL__ */
+export const SITE_URL = (
+  typeof __SITE_URL__ !== "undefined"
+    ? __SITE_URL__
+    : globalThis.process?.env?.SITE_URL || globalThis.process?.env?.URL || "https://sujal-lohan.netlify.app"
+).replace(/\/$/, "");
 
 export const profile = {
   firstName: "Sujal",
@@ -27,6 +34,8 @@ export const links = {
   email: "creatives.sujal@gmail.com",
   phone: "+91 98966 03159",
   phoneHref: "tel:+919896603159",
+  // Same number on WhatsApp (confirm with Sujal before launch).
+  whatsapp: "https://wa.me/919896603159?text=" + encodeURIComponent("Hi Sujal, I saw your portfolio and have a project in mind."),
   resume:
     "https://drive.google.com/file/d/13FmkKyx1Sj3xDPklRZ_BD2kFNkMQvfbM/view?usp=drive_link",
   moreVideos:

@@ -96,3 +96,9 @@ export const SOCIAL_ICONS = {
   youtube: IconYoutube,
   mail: IconMail
 };
+export const IconWhatsApp = (p) => (
+  <Svg {...p}>
+    <path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20Z" />
+    <path d="M9.2 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .4-.1.6l-.4.5c-.1.2-.1.3 0 .5.6 1 1.4 1.8 2.4 2.3.2.1.3.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.4.7c.2.1.3.3.3.5 0 .9-.7 1.7-1.6 1.8-1 .1-2.6-.3-4.3-1.9-1.6-1.6-2.1-3.2-1.8-4.1Z" fill="currentColor" stroke="none" />
+  </Svg>
+);

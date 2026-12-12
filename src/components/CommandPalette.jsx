@@ -5,6 +5,13 @@ import {links, tools} from "../data/site.js";
 import ToolIcon from "./ToolIcon.jsx";
 import {IconSearch, IconArrowRight, IconCopy, IconFile, IconSun, IconPause} from "./Icons.jsx";
 
+// One stable component per tool, so icons don't remount on every keystroke.
+const glyphs = {};
+const toolGlyph = (id) =>
+  (glyphs[id] ||= function ToolGlyph() {
+    return <ToolIcon id={id} size={20} />;
+  });
+
 export default function CommandPalette({open, onClose, pages, onTheme, onPause, isDark, paused}) {
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -27,7 +34,7 @@ export default function CommandPalette({open, onClose, pages, onTheme, onPause, 
         group: "Tools",
         label: `Made with ${t.name}`,
         hint: `${projects.filter((p) => p.tools.includes(t.id)).length} projects`,
-        Icon: () => <ToolIcon id={t.id} size={20} />,
+        Icon: toolGlyph(t.id),
         run: () => navigate(`/work?tool=${t.id}`)
       })),
       {
@@ -66,6 +73,15 @@ export default function CommandPalette({open, onClose, pages, onTheme, onPause, 
   }, [open]);
 
   useEffect(() => setActive(0), [q]);
+  // Esc must work even in the frame before focus lands inside the palette.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onEsc = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onEsc);
+    return () => document.removeEventListener("keydown", onEsc);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -84,8 +100,6 @@ export default function CommandPalette({open, onClose, pages, onTheme, onPause, 
     } else if (e.key === "Enter" && items[active]) {
       e.preventDefault();
       choose(items[active]);
-    } else if (e.key === "Escape") {
-      onClose();
     } else if (e.key === "Tab") {
       e.preventDefault();
     }

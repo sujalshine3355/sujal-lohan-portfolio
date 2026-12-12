@@ -1,3 +1,4 @@
+import {srcSet, SIZES} from "../data/media.js";
 import {Link} from "react-router-dom";
 import {services} from "../data/site.js";
 import {getProject} from "../data/projects.js";
@@ -39,7 +40,15 @@ export default function Services() {
               </div>
               {work && (
                 <Link to={`/work/${work.slug}`} className="service__work" aria-label={`See ${work.title} case study`}>
-                  <img src={work.cover.src} alt="" width={work.cover.w} height={work.cover.h} loading="lazy" />
+                  <img
+                    src={work.cover.src}
+                    srcSet={srcSet(work.cover.src, work.cover.w)}
+                    sizes={SIZES.service}
+                    alt=""
+                    width={work.cover.w}
+                    height={work.cover.h}
+                    loading="lazy"
+                  />
                   <span className="mono-label">
                     See {work.title} <IconArrowRight size={12} />
                   </span>

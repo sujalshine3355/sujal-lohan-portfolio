@@ -1,1 +1,3 @@
-/*    /index.html   200
+# Every route is prerendered to its own index.html, so no SPA catch-all:
+# unknown URLs get dist/404.html with a real 404 status, and stale
+# /assets/* chunks 404 instead of coming back as HTML.

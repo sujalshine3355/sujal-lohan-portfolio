@@ -1,3 +1,4 @@
+import {portraitSet} from "../data/media.js";
 import {Link} from "react-router-dom";
 import {profile, philosophy, testimonials, services} from "../data/site.js";
 import Toolkit from "../components/Toolkit.jsx";
@@ -5,14 +6,12 @@ import TheoryCards from "../components/TheoryCards.jsx";
 import {projects, featuredWork} from "../data/projects.js";
 import ProjectCard from "../components/ProjectCard.jsx";
 import {Sparkle, IconArrowRight} from "../components/Icons.jsx";
-import Crumb from "./Crumb.jsx";
 import CtaStrip from "./CtaStrip.jsx";
 
 export default function About() {
   const quote = testimonials[0];
   return (
     <article className="page about">
-      <Crumb />
       <h1 className="display reveal">
         {profile.headline.map((line, i) => (
           <span className="line" key={line} style={{"--d": i}}>
@@ -27,6 +26,33 @@ export default function About() {
         ))}
       </h1>
       <p className="lead">{profile.lead}</p>
+      <div className="hero-actions">
+        <Link to="/contact" className="btn btn--primary btn--lg">
+          Start a project <IconArrowRight size={16} />
+        </Link>
+        <a href="#featured" className="btn btn--ghost btn--lg">
+          See the work
+        </a>
+      </div>
+
+      <section className="section" aria-labelledby="featured">
+        <div className="section__head">
+          <div>
+            <p className="mono-label">Featured work</p>
+            <h2 id="featured" className="h2">
+              Selected <em>case studies</em>
+            </h2>
+          </div>
+          <Link to="/work" className="text-link">
+            All {projects.length} projects <IconArrowRight size={16} />
+          </Link>
+        </div>
+        <div className="grid grid--3">
+          {featuredWork.map((p, i) => (
+            <ProjectCard key={p.slug} project={p} index={i} eager={i < 3} />
+          ))}
+        </div>
+      </section>
 
       <div className="about__intro">
         <div className="prose">
@@ -38,7 +64,15 @@ export default function About() {
           </p>
         </div>
         <figure className="about__portrait">
-          <img src={profile.portrait} alt={`${profile.fullName}, visual designer`} width="1065" height="1278" loading="eager" />
+          <img
+            src={profile.portrait}
+            srcSet={portraitSet}
+            sizes="(max-width: 760px) 70vw, 320px"
+            alt={`${profile.fullName}, visual designer`}
+            width="1065"
+            height="1278"
+            loading="eager"
+          />
           <figcaption className="mono-label">
             <Sparkle size={10} className="accent" /> Sujal Lohan · Visual designer
           </figcaption>
@@ -63,11 +97,24 @@ export default function About() {
         <li>
           <Link to="/kind-words" className="stat">
             <span className="stat__num">{testimonials.length}</span>
-            <span className="stat__label">Client voices</span>
-            <span className="stat__hint mono-label">Founders · Marketers · Devs</span>
+            <span className="stat__label">Kind words</span>
+            <span className="stat__hint mono-label">From clients &amp; collaborators</span>
           </Link>
         </li>
       </ul>
+
+      <section className="section" aria-labelledby="toolkit">
+        <div className="section__head">
+          <div>
+            <p className="mono-label">Toolkit</p>
+            <h2 id="toolkit" className="h2">
+              The tools <em>behind the work</em>
+            </h2>
+          </div>
+          <p className="section__note">Pick a tool to see the projects made with it.</p>
+        </div>
+        <Toolkit />
+      </section>
 
       <section className="section" aria-labelledby="philosophy">
         <p className="mono-label">Design philosophy</p>
@@ -98,38 +145,6 @@ export default function About() {
           </p>
         </div>
         <TheoryCards />
-      </section>
-
-      <section className="section" aria-labelledby="featured">
-        <div className="section__head">
-          <div>
-            <p className="mono-label">Featured work</p>
-            <h2 id="featured" className="h2">
-              Selected <em>case studies</em>
-            </h2>
-          </div>
-          <Link to="/work" className="text-link">
-            All {projects.length} projects <IconArrowRight size={16} />
-          </Link>
-        </div>
-        <div className="grid grid--3">
-          {featuredWork.map((p, i) => (
-            <ProjectCard key={p.slug} project={p} index={i} />
-          ))}
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="toolkit">
-        <div className="section__head">
-          <div>
-            <p className="mono-label">Toolkit</p>
-            <h2 id="toolkit" className="h2">
-              The tools <em>behind the work</em>
-            </h2>
-          </div>
-          <p className="section__note">Pick a tool to see the projects made with it.</p>
-        </div>
-        <Toolkit />
       </section>
 
       <figure className="pullquote">

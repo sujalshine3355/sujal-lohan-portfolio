@@ -1,5 +1,8 @@
-import {useEffect, useState} from "react";
+import {useCallback, useState} from "react";
 
+// Reads a stored preference, falling back to `initial` (usually a system
+// setting). Only explicit user changes are written, so a visitor who never
+// toggles keeps following their OS theme / reduced-motion setting.
 export default function useLocalStorage(key, initial) {
   const [value, setValue] = useState(() => {
     try {
@@ -9,14 +12,20 @@ export default function useLocalStorage(key, initial) {
       return initial;
     }
   });
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      /* private mode */
-    }
-  }, [key, value]);
-  return [value, setValue];
+  const set = useCallback(
+    (next) =>
+      setValue((prev) => {
+        const v = typeof next === "function" ? next(prev) : next;
+        try {
+          window.localStorage.setItem(key, JSON.stringify(v));
+        } catch {
+          /* private mode */
+        }
+        return v;
+      }),
+    [key]
+  );
+  return [value, set];
 }
 
 export const prefersReducedMotion = () =>

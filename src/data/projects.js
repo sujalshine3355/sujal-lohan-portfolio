@@ -45,7 +45,7 @@ export const projects = [
     tools: ["figma", "framer"],
     deliverables: ["Responsive website", "Design system", "Prototype"],
     disciplines: ["UX Design", "UI Design", "Visual Design", "Interaction Design"],
-    cover: web(["CnWwerh831XN7VSeqTUZ1PvaEgY", 1536, 1024], "AURELLE luxury restaurant website mockup on a laptop, UI/UX design by Sujal Lohan"),
+    cover: web(["CnWwerh831XN7VSeqTUZ1PvaEgY", 1280, 853], "AURELLE luxury restaurant website mockup on a laptop, UI/UX design by Sujal Lohan"),
     summary:
       "A refined website for a fine-dining restaurant that tells its story, shows off a curated menu and makes reserving a table effortless.",
     brief:
@@ -68,14 +68,14 @@ export const projects = [
         "Home, menu, ambience and reservation flows across breakpoints.",
         web,
         [
-          ["BA3LHCv25ypyDBsqPtDm6t3xL0", 1681, 936],
-          ["1fVaP7H0kB0JKmSIrc7UUlqIZk", 1692, 930],
-          ["7Gxe8gKqIBEgt05PgYzjqs1V4", 1817, 866],
-          ["B30RB2Uu8zUmFI5CM68kfk6loDM", 2240, 1260],
+          ["BA3LHCv25ypyDBsqPtDm6t3xL0", 1280, 713],
+          ["1fVaP7H0kB0JKmSIrc7UUlqIZk", 1280, 704],
+          ["7Gxe8gKqIBEgt05PgYzjqs1V4", 1280, 610],
+          ["B30RB2Uu8zUmFI5CM68kfk6loDM", 1280, 720],
           ["FWpl2zWGRgFJhwjMvxizUuPHlTc", 1024, 1255],
           ["JnqfzSFXNb0sAZ47DjTrP6JpObQ", 1149, 1137],
-          ["de2OpCoF5aes7XwGTeMoQGIy68", 1536, 1024],
-          ["XN1k73rino3fq7W2TwahpL2uV4U", 2688, 1492]
+          ["de2OpCoF5aes7XwGTeMoQGIy68", 1280, 853],
+          ["XN1k73rino3fq7W2TwahpL2uV4U", 1280, 710]
         ],
         "AURELLE restaurant website screen"
       )
@@ -94,7 +94,7 @@ export const projects = [
     tools: ["premiere", "aftereffects", "ai-video"],
     deliverables: ["Short-form edits", "Motion graphics", "AI storytelling"],
     disciplines: ["Video Editing", "Motion Design", "Color Grading", "VFX", "Storytelling", "AI Video"],
-    cover: img("motion")(["xk7gbK2tDIklfExufbrASFqA8E", 1536, 1024], "Motion Collection video editing timeline on a monitor, motion design by Sujal Lohan"),
+    cover: img("motion")(["xk7gbK2tDIklfExufbrASFqA8E", 1280, 853], "Motion Collection video editing timeline on a monitor, motion design by Sujal Lohan"),
     summary:
       "Cinematic edits, anime sequences and AI-generated stories, each cut with rhythm, emotion and detail.",
     brief:
@@ -141,7 +141,7 @@ export const projects = [
     tools: ["blender"],
     deliverables: ["Environment design", "Character design", "Asset creation", "Rendering"],
     disciplines: ["World Building", "Stylized Modeling", "Visual Storytelling"],
-    cover: d3(["4e5ii9B6RicyEKChUW3nl82kJE", 1708, 921], "Low-poly fantasy kingdom rising from an open book, 3D render by Sujal Lohan"),
+    cover: d3(["4e5ii9B6RicyEKChUW3nl82kJE", 1280, 690], "Low-poly fantasy kingdom rising from an open book, 3D render by Sujal Lohan"),
     summary:
       "A storybook kingdom that rises out of an open book, built as a handcrafted low-poly world in Blender.",
     brief:
@@ -158,12 +158,12 @@ export const projects = [
     outcome:
       "A finished hero render plus a full asset showcase, and a repeatable pipeline from blockout to beauty shot.",
     groups: [
-      group("01 · Wireframe", "", d3, [["mQTPJjdZR5iRbz3zjgy2BSnfZyc", 1918, 938], ["VXlcJHjZXfbqbLlUqK1LuL90", 1176, 591]], "3D Fantasy World wireframe stage"),
-      group("02 · Clay render", "", d3, [["kit73qozV8bu0WAijF5oImpn2E", 1918, 940], ["DrIUQ7YxvkVBgHAAaiUsDRC1pZE", 1125, 568]], "3D Fantasy World clay render"),
-      group("03 · Texture painting", "", d3, [["RmlFPYtA9HPW3lugnfMicYxNvY0", 1918, 943], ["FjXVT0ZtCkbP1iCu1zsTwnMby0I", 1086, 587]], "3D Fantasy World texture painting"),
-      group("04 · Material setup", "", d3, [["ovlK9YinltquxV12NF7bR3nV6L8", 1918, 942], ["g3FRwDWs5FR66WUsj7i5uTG1v8", 1097, 568]], "3D Fantasy World Blender material setup"),
-      group("05 · Final assembly", "", d3, [["LIFP8usMZ91kauTAqptpqCZ74dY", 1918, 941], ["ngCONzKuJ3IBqpV9W7AMgYoho", 1357, 720]], "3D Fantasy World final assembly"),
-      group("Final asset showcase", "", d3, [["vZArnHb09Ikyofbun95uiGlCpZs", 2172, 724]], "3D Fantasy World asset showcase")
+      group("01 · Wireframe", "", d3, [["mQTPJjdZR5iRbz3zjgy2BSnfZyc", 1280, 626], ["VXlcJHjZXfbqbLlUqK1LuL90", 1176, 591]], "3D Fantasy World wireframe stage"),
+      group("02 · Clay render", "", d3, [["kit73qozV8bu0WAijF5oImpn2E", 1280, 627], ["DrIUQ7YxvkVBgHAAaiUsDRC1pZE", 1125, 568]], "3D Fantasy World clay render"),
+      group("03 · Texture painting", "", d3, [["RmlFPYtA9HPW3lugnfMicYxNvY0", 1280, 629], ["FjXVT0ZtCkbP1iCu1zsTwnMby0I", 1086, 587]], "3D Fantasy World texture painting"),
+      group("04 · Material setup", "", d3, [["ovlK9YinltquxV12NF7bR3nV6L8", 1280, 629], ["g3FRwDWs5FR66WUsj7i5uTG1v8", 1097, 568]], "3D Fantasy World Blender material setup"),
+      group("05 · Final assembly", "", d3, [["LIFP8usMZ91kauTAqptpqCZ74dY", 1280, 628], ["ngCONzKuJ3IBqpV9W7AMgYoho", 1280, 679]], "3D Fantasy World final assembly"),
+      group("Final asset showcase", "", d3, [["vZArnHb09Ikyofbun95uiGlCpZs", 1280, 427]], "3D Fantasy World asset showcase")
     ]
   },
   {
@@ -179,7 +179,7 @@ export const projects = [
     tools: ["illustrator", "photoshop"],
     deliverables: ["Logo", "Visual identity", "Brand guidelines", "Packaging"],
     disciplines: ["Brand Strategy", "Logo Design", "Typography", "Visual Design", "Art Direction"],
-    cover: br(["rhqNJnN9zdeYKpRmANTcMk4zmA", 1536, 1024], "Pawora, Nexora and Viora brand identity mockups, branding by Sujal Lohan"),
+    cover: br(["rhqNJnN9zdeYKpRmANTcMk4zmA", 1280, 853], "Pawora, Nexora and Viora brand identity mockups, branding by Sujal Lohan"),
     summary:
       "Three identities across three industries: a pet-care brand, a software company and a skincare line, each built from strategy outward.",
     brief:
@@ -200,10 +200,10 @@ export const projects = [
         "Logo, palette, typography and real-world mockups.",
         br,
         [
-          ["bMU0pFHo4IztbiY4GviYfrtlw", 1536, 939],
-          ["y91VuBXosNgQZTfPNqHvzstYIA", 1024, 1536],
-          ["Sp6AGd9KUpY1SVtYcQPqeI0sNA0", 864, 1821],
-          ["qGDa2vezOt941XI15SNvw7XJBao", 864, 1821]
+          ["bMU0pFHo4IztbiY4GviYfrtlw", 1280, 783],
+          ["y91VuBXosNgQZTfPNqHvzstYIA", 853, 1280],
+          ["Sp6AGd9KUpY1SVtYcQPqeI0sNA0", 607, 1280],
+          ["qGDa2vezOt941XI15SNvw7XJBao", 607, 1280]
         ],
         "Brand identity presentation board"
       )
@@ -243,14 +243,14 @@ export const projects = [
         "FlowSync, candle brand and bakery brand creatives.",
         soc,
         [
-          ["4R7W6DdLNkaFKmfM0IrbOz9oJy4", 1609, 977],
+          ["4R7W6DdLNkaFKmfM0IrbOz9oJy4", 1280, 777],
           ["IXuaqJ4pf9pAmoxRX2Ty7iGNGc", 1254, 1254],
-          ["Q3B1F2JsICPRzHhWtjxlpNk5FmM", 1536, 1024],
-          ["bapB5awqSB4EIz4V5xaGUg7WBI", 2534, 3150],
-          ["EPCwN9EqZtLGBUBvgjDdTH5EZMg", 4782, 2621],
-          ["BcnGtAyxbB6ceGLoe0zx3CxZrBg", 4723, 3150],
-          ["LrHzs7l9hlUD3ebtZHlMWsXYh4", 2434, 2190],
-          ["w1Fji2VUppfjuYzn6YTIUgVZRzQ", 2344, 2108]
+          ["Q3B1F2JsICPRzHhWtjxlpNk5FmM", 1280, 853],
+          ["bapB5awqSB4EIz4V5xaGUg7WBI", 1030, 1280],
+          ["EPCwN9EqZtLGBUBvgjDdTH5EZMg", 1280, 702],
+          ["BcnGtAyxbB6ceGLoe0zx3CxZrBg", 1280, 854],
+          ["LrHzs7l9hlUD3ebtZHlMWsXYh4", 1280, 1152],
+          ["w1Fji2VUppfjuYzn6YTIUgVZRzQ", 1280, 1151]
         ],
         "Social media post design"
       )
@@ -269,7 +269,7 @@ export const projects = [
     tools: ["photoshop", "illustrator"],
     deliverables: ["Social media creatives", "Ad campaigns", "Packaging"],
     disciplines: ["Visual Design", "Brand Design", "Marketing Design", "UI Design", "Art Direction"],
-    cover: vs(["8OJnZto83MAqmWiB6NWN5ytvwiU", 1536, 1024], "3D social media icons around a heart message bubble, social campaign design by Sujal Lohan"),
+    cover: vs(["8OJnZto83MAqmWiB6NWN5ytvwiU", 1280, 853], "3D social media icons around a heart message bubble, social campaign design by Sujal Lohan"),
     summary:
       "A collection across branding, digital marketing, packaging and campaigns: creatives built to stop the scroll and launch products.",
     brief:
@@ -295,16 +295,16 @@ export const projects = [
         ["b2HKFMSBDHv0XGarxeosFFmGxxc", 540, 540], ["Q2KzEzhNm278pyGRYqnzMu02qs", 540, 540], ["adKin6tse9ZHxZCSCLBzA8AxA", 540, 540]
       ], "Social feed post"),
       group("Portrait posts & carousels", "", vs, [
-        ["ohdUX0HPhrKm3Fjy0znUngXUqw", 1080, 1350], ["gtiqovotJx9to9Xy1QDCb7XrvQ", 1080, 1350], ["dQkWNUbyetmXpL0GhJbTrupOME8", 1080, 1350],
-        ["hJOseE7lHTAbKDfrKioN7d2cNzw", 1080, 1350], ["Dq5UZEMZs84TMcPAJMORc9izlYo", 1080, 1350], ["7378hyR6vtUfxCFp2wA4D2KDM", 1080, 1350],
-        ["ZwJzkTMiv60UH582YeSYReIjc", 864, 1080], ["ALEGDnAjrnKAPcZ1nz0U6j6fLg", 1080, 1350], ["MrBtJK9I0iuHWr8Bt4fVlVIRMNA", 1080, 1350],
-        ["JynpkZOstpCuGefjeFl5YQBxW2w", 1080, 1350], ["SNdpT0H20Ta71mew3yLuJsxLPk", 1080, 1350]
+        ["ohdUX0HPhrKm3Fjy0znUngXUqw", 1024, 1280], ["gtiqovotJx9to9Xy1QDCb7XrvQ", 1024, 1280], ["dQkWNUbyetmXpL0GhJbTrupOME8", 1024, 1280],
+        ["hJOseE7lHTAbKDfrKioN7d2cNzw", 1024, 1280], ["Dq5UZEMZs84TMcPAJMORc9izlYo", 1024, 1280], ["7378hyR6vtUfxCFp2wA4D2KDM", 1024, 1280],
+        ["ZwJzkTMiv60UH582YeSYReIjc", 864, 1080], ["ALEGDnAjrnKAPcZ1nz0U6j6fLg", 1024, 1280], ["MrBtJK9I0iuHWr8Bt4fVlVIRMNA", 1024, 1280],
+        ["JynpkZOstpCuGefjeFl5YQBxW2w", 1024, 1280], ["SNdpT0H20Ta71mew3yLuJsxLPk", 1024, 1280]
       ], "Portrait social post"),
       group("Packaging & print", "", vs, [
-        ["7N2cqRRwXv7GXmg98Sal4ZFs0GA", 1000, 1500], ["65uoA6uYnSX1gGxQIkF1sm0IAg", 736, 981], ["oZYiEUZuOHBVOXqZHkcgmxubLiY", 1086, 1448],
-        ["0c4KQBv8n4GP8jWqgfxPy9zYhPA", 1086, 1448], ["0Dc31VTf0BGPVJJ0q9zfaHiA3E", 1086, 1448], ["aMqfaSzU7M6B4pS9NKO5NcdUOxM", 1086, 1448],
-        ["rv6inc0tmwj22IK5Hxf1DUew", 1086, 1448], ["jWnPjPjSFRIswTWuJf2j5a6N0", 1086, 1448], ["9Xqjn8hISofOBrUCLyrETS0TceM", 1086, 1448],
-        ["6h44jnKCiKcVffwons7yRbNd5k", 1086, 1448]
+        ["7N2cqRRwXv7GXmg98Sal4ZFs0GA", 853, 1280], ["65uoA6uYnSX1gGxQIkF1sm0IAg", 736, 981], ["oZYiEUZuOHBVOXqZHkcgmxubLiY", 960, 1280],
+        ["0c4KQBv8n4GP8jWqgfxPy9zYhPA", 960, 1280], ["0Dc31VTf0BGPVJJ0q9zfaHiA3E", 960, 1280], ["aMqfaSzU7M6B4pS9NKO5NcdUOxM", 960, 1280],
+        ["rv6inc0tmwj22IK5Hxf1DUew", 960, 1280], ["jWnPjPjSFRIswTWuJf2j5a6N0", 960, 1280], ["9Xqjn8hISofOBrUCLyrETS0TceM", 960, 1280],
+        ["6h44jnKCiKcVffwons7yRbNd5k", 960, 1280]
       ], "Packaging and print design"),
       group("Product & ad creatives", "", vs, [
         ["BbqgGjowy6bTGNskUXCFKsvTYA", 1254, 1254], ["hzIH0eQPZisBLCSZf30s3gih8Go", 1080, 1080], ["Mn9x8IRrXYgtWHSC01ZWCFsigA", 1080, 1080],
@@ -325,7 +325,7 @@ export const projects = [
     tools: ["illustrator", "photoshop"],
     deliverables: ["19 posters", "2 packaging concepts"],
     disciplines: ["Visual Storytelling", "Typography", "Art Direction"],
-    cover: vx(["xfCI3Fp48qARVybZqUPFpTJmMm8", 1536, 1024], "Layered abstract panels of water, rock, fog and typography, visual exploration by Sujal Lohan"),
+    cover: vx(["xfCI3Fp48qARVybZqUPFpTJmMm8", 1280, 853], "Layered abstract panels of water, rock, fog and typography, visual exploration by Sujal Lohan"),
     summary:
       "A self-initiated study in how abstract shape, colour and type can express emotion, nature and sound.",
     brief:
@@ -341,18 +341,18 @@ export const projects = [
       "19 posters and 2 packaging concepts: a personal visual vocabulary that now feeds into client work.",
     groups: [
       group("The Shades of Emotion", "Six posters, one emotion each.", vx, [
-        ["Aq8YgJxPWPY7VDXpActIegqHGOw", 3394, 4525], ["7iTWJkJkG2EKv7lEDduT2SV7zpg", 3394, 4525], ["rM6FbXI6bgQeTqsT2qd7mtyS0g", 3394, 4525],
-        ["Ta1CRZ1tF9QIT9w6nodZFmn6CE", 3394, 4525], ["1gxYCJqQpfw0F9EK9IVIpMKnQKA", 3394, 4525], ["VBcJ2mUJrodbmcgk390cZJiysdE", 3394, 4525]
+        ["Aq8YgJxPWPY7VDXpActIegqHGOw", 960, 1280], ["7iTWJkJkG2EKv7lEDduT2SV7zpg", 960, 1280], ["rM6FbXI6bgQeTqsT2qd7mtyS0g", 960, 1280],
+        ["Ta1CRZ1tF9QIT9w6nodZFmn6CE", 960, 1280], ["1gxYCJqQpfw0F9EK9IVIpMKnQKA", 960, 1280], ["VBcJ2mUJrodbmcgk390cZJiysdE", 960, 1280]
       ], "The Shades of Emotion poster"),
       group("Elemental Variations", "Land, water and the sound of silence.", vx, [
-        ["JLapTDRqm5C7h0elotoLkVis3Ho", 3506, 4381], ["xwdKkcn88cPPHCjwWUPWQCPQS4", 3506, 4381], ["zNaTSRSq6c38lCpZVhXPErYZgA", 3506, 4381],
-        ["n5eh34656Cpqaos9lFhSC4pcrQ", 3506, 4381], ["ZtHzjwIuX4eXedax1u33olQRFN0", 3506, 4381], ["7jpxlKtuNdN0FlLfSQZCoNzbU", 3506, 4381],
-        ["YbIU8SxRF5uozMFgkmJ7bUamcCo", 3394, 4244], ["A7t0uFDp5bWJR5vz3g29a2SNqoE", 3394, 4244], ["Uw8WSuCwbhkOxoJekr36GWTeJA", 3394, 4244]
+        ["JLapTDRqm5C7h0elotoLkVis3Ho", 1024, 1280], ["xwdKkcn88cPPHCjwWUPWQCPQS4", 1024, 1280], ["zNaTSRSq6c38lCpZVhXPErYZgA", 1024, 1280],
+        ["n5eh34656Cpqaos9lFhSC4pcrQ", 1024, 1280], ["ZtHzjwIuX4eXedax1u33olQRFN0", 1024, 1280], ["7jpxlKtuNdN0FlLfSQZCoNzbU", 1024, 1280],
+        ["YbIU8SxRF5uozMFgkmJ7bUamcCo", 1024, 1280], ["A7t0uFDp5bWJR5vz3g29a2SNqoE", 1024, 1280], ["Uw8WSuCwbhkOxoJekr36GWTeJA", 1024, 1280]
       ], "Elemental Variations poster"),
       group("Typographic Systems & packaging", "", vx, [
-        ["2fRXSXC760DIrijQ6ty89byk", 1047, 978], ["U46xHkR79y2tfCnaMDL1Or4obkw", 1054, 1492], ["yh6d0KSOsBPMFh3LRtdUuCC1UAg", 1054, 1492],
-        ["9de59HHelt10DB443wm8xqbCYaU", 1054, 1492], ["kYSdf1DFk64RHdF4FacXD0iKK0", 1054, 1492], ["bZasMwHMv9GysnALB5HAHL6Et8U", 1054, 1492],
-        ["q2XRtstnZuYpjeZmPI6839x40", 1054, 1492], ["55eIcBKSdUiR6zFyEHZTs1XC54", 1054, 1492], ["lXjxWWqW57XPFog6B3RSqSysM", 1054, 1492]
+        ["2fRXSXC760DIrijQ6ty89byk", 1047, 978], ["U46xHkR79y2tfCnaMDL1Or4obkw", 904, 1280], ["yh6d0KSOsBPMFh3LRtdUuCC1UAg", 904, 1280],
+        ["9de59HHelt10DB443wm8xqbCYaU", 904, 1280], ["kYSdf1DFk64RHdF4FacXD0iKK0", 904, 1280], ["bZasMwHMv9GysnALB5HAHL6Et8U", 904, 1280],
+        ["q2XRtstnZuYpjeZmPI6839x40", 904, 1280], ["55eIcBKSdUiR6zFyEHZTs1XC54", 904, 1280], ["lXjxWWqW57XPFog6B3RSqSysM", 904, 1280]
       ], "Typographic Systems design")
     ]
   }
